@@ -1,0 +1,3149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeTrace — Interactive Algorithm & Code Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & RESET
+       ========================================================================= */
+    :root {
+      --bg-app: #121212;
+      --bg-bar: #181818;
+      --bg-panel: #1e1e1e;
+      --bg-canvas: #151515;
+      --bg-elevated: #262626;
+      --bg-hover: #303030;
+      --border: #2d2d2d;
+      --border-strong: #3d3d3d;
+      --text-primary: #e5e7eb;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --accent: #4ade80;
+      --accent-dim: rgba(74, 222, 128, 0.15);
+      --accent-glow: rgba(74, 222, 128, 0.28);
+      --accent-text: #052e16;
+      --info: #38bdf8;
+      --info-dim: rgba(56, 189, 248, 0.15);
+      --warn: #fbbf24;
+      --warn-dim: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --danger-dim: rgba(248, 113, 113, 0.15);
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100vh; width: 100vw; overflow: hidden;
+      background: var(--bg-app); color: var(--text-primary);
+      font-family: var(--font-sans); font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4a4a4a; }
+
+    .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
+
+    /* =========================================================================
+       2. TOP TOOLBAR
+       ========================================================================= */
+    .toolbar {
+      min-height: 54px; background: var(--bg-bar); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 14px; gap: 10px; z-index: 25; flex-wrap: nowrap;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 8px; font-weight: 700;
+      font-size: 15px; letter-spacing: -0.02em; white-space: nowrap; user-select: none;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--accent);
+      box-shadow: 0 0 10px var(--accent), 0 0 18px var(--accent-glow);
+      animation: pulseDot 2s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(0.85); }
+    }
+    .toolbar-controls {
+      display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 2px 0;
+    }
+    .control-group { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .control-label { font-size: 11px; color: var(--text-secondary); font-weight: 500; }
+    select, button, input[type="text"] { font-family: var(--font-sans); font-size: 12px; outline: none; }
+
+    .select-dark {
+      background: var(--bg-elevated); color: var(--text-primary);
+      border: 1px solid var(--border-strong); border-radius: 8px;
+      padding: 5px 9px; cursor: pointer; transition: border-color 0.15s;
+    }
+    .select-dark:hover, .select-dark:focus { border-color: var(--accent); background: var(--bg-hover); }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: var(--bg-elevated); color: var(--text-primary); font-weight: 500;
+      cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: #555; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn.active { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+    .btn.warn-active { border-color: var(--warn); background: var(--warn-dim); color: var(--warn); }
+    .btn-mini { padding: 3px 8px; font-size: 11px; border-radius: 6px; }
+    .btn-run {
+      background: var(--accent); color: var(--accent-text); border: 1px solid var(--accent);
+      font-weight: 700; padding: 5px 13px; box-shadow: 0 0 12px rgba(74, 222, 128, 0.25);
+    }
+    .btn-run:hover { background: #6ee79c; border-color: #6ee79c; }
+
+    .mode-pill-toggle {
+      display: inline-flex; align-items: center; background: var(--bg-elevated);
+      border: 1px solid var(--border-strong); border-radius: 999px; padding: 2px; gap: 2px;
+    }
+    .mode-pill-btn {
+      border: none; background: transparent; color: var(--text-secondary);
+      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; cursor: pointer;
+    }
+    .mode-pill-btn.active { background: var(--accent); color: var(--accent-text); }
+
+    .zoom-control {
+      display: flex; align-items: center; gap: 5px; background: var(--bg-elevated);
+      border: 1px solid var(--border); padding: 4px 8px; border-radius: 8px;
+    }
+    .zoom-control input[type="range"] { width: 64px; accent-color: var(--accent); cursor: pointer; }
+    .zoom-value { font-family: var(--font-mono); font-size: 11px; color: var(--accent); min-width: 34px; text-align: right; }
+
+    .quiz-score-badge {
+      display: none; font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+      padding: 1px 6px; border-radius: 999px; background: var(--warn); color: #1c1917;
+    }
+    .btn.warn-active .quiz-score-badge { display: inline-block; }
+
+    /* =========================================================================
+       3. MODULE EXPLORER & PRESENTATION SLIDE BAR
+       ========================================================================= */
+    .module-bar {
+      display: flex; align-items: center; gap: 7px; background: #161616;
+      border-bottom: 1px solid var(--border); padding: 7px 14px;
+      overflow-x: auto; white-space: nowrap; z-index: 20;
+    }
+    .module-bar-label {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--warn); margin-right: 4px; user-select: none;
+    }
+    .module-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+      border-radius: 999px; border: 1px solid var(--border-strong);
+      background: var(--bg-elevated); color: var(--text-secondary);
+      font-size: 11.5px; font-weight: 500; cursor: pointer; transition: all 0.15s;
+    }
+    .module-pill:hover { border-color: #555; color: var(--text-primary); }
+    .module-pill.active {
+      border-color: var(--accent); background: var(--accent-dim);
+      color: var(--accent); font-weight: 600; box-shadow: 0 0 10px rgba(74, 222, 128, 0.18);
+    }
+
+    /* Presentation Mode Slide Navigator */
+    .slide-nav-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 14px;
+      background: linear-gradient(90deg, #16221b 0%, #1a1a1a 50%, #16221b 100%);
+      border-bottom: 1.5px solid var(--accent); padding: 10px 18px; z-index: 22;
+    }
+    .slide-nav-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+    .slide-nav-top { display: flex; align-items: center; gap: 10px; }
+    .slide-counter-pill {
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+      background: var(--accent); color: var(--accent-text); padding: 2px 9px; border-radius: 999px;
+    }
+    .slide-title { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+    .slide-summary { font-size: 12.5px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .slide-nav-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* Presentation Mode Body Overrides */
+    body.presentation-mode .hide-in-presentation { display: none !important; }
+    body.presentation-mode .module-bar { display: none !important; }
+    body.presentation-mode .slide-nav-bar { display: flex !important; }
+    body.presentation-mode .code-viewer { font-size: 14.5px; line-height: 1.75; }
+    body.presentation-mode .explain-text,
+    body.presentation-mode .walkthrough-step-desc { font-size: 14px; }
+
+    /* =========================================================================
+       4. MOBILE TAB SWITCHER (<= 900px)
+       ========================================================================= */
+    .mobile-tabs {
+      display: none; background: var(--bg-bar); border-bottom: 1px solid var(--border);
+      padding: 6px 12px; gap: 8px;
+    }
+    .mobile-tab-btn {
+      flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: var(--bg-elevated); color: var(--text-secondary);
+      font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .mobile-tab-btn.active {
+      background: var(--accent-dim); border-color: var(--accent); color: var(--accent);
+    }
+    .tab-update-dot {
+      display: none; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 8px var(--accent);
+    }
+    .mobile-tab-btn.has-update .tab-update-dot { display: inline-block; }
+
+    /* =========================================================================
+       5. MAIN SPLIT VIEW
+       ========================================================================= */
+    .split-container { flex: 1; display: flex; min-height: 0; position: relative; }
+    .panel { display: flex; flex-direction: column; min-width: 260px; min-height: 0; overflow: hidden; }
+    .panel-left { width: 50%; background: var(--bg-panel); border-right: 1px solid var(--border); }
+    .panel-right {
+      flex: 1; background: var(--bg-canvas);
+      background-image: radial-gradient(#262626 1px, transparent 1px);
+      background-size: 20px 20px; position: relative;
+    }
+    .resizer {
+      width: 5px; cursor: col-resize; background: transparent;
+      transition: background 0.15s; z-index: 10; margin: 0 -3px 0 -2px;
+    }
+    .resizer:hover, .resizer.dragging { background: var(--accent); }
+
+    .panel-header {
+      height: 36px; min-height: 36px; background: #191919;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
+    }
+    .file-tab { display: flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-weight: 500; }
+    .panel-header-actions { display: flex; align-items: center; gap: 7px; }
+    .mode-badge {
+      font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 2px 8px; border-radius: 999px; background: var(--bg-elevated);
+      color: var(--text-secondary); border: 1px solid var(--border-strong);
+    }
+    .mode-badge.editing { background: var(--warn-dim); color: var(--warn); border-color: rgba(251,191,36,0.4); }
+    .module-range-badge {
+      display: none; font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+      padding: 2px 8px; border-radius: 999px; background: var(--warn-dim);
+      color: var(--warn); border: 1px solid rgba(251,191,36,0.35);
+    }
+
+    /* =========================================================================
+       6. CODE VIEWER & EDITOR
+       ========================================================================= */
+    .code-container { flex: 1; position: relative; overflow: hidden; display: flex; }
+    .code-viewer {
+      flex: 1; overflow: auto; padding: 10px 0;
+      font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65;
+    }
+    .code-line {
+      display: flex; align-items: flex-start; padding: 0 14px 0 0;
+      border-left: 3px solid transparent; min-height: 21px; cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+    .code-line:hover { background-color: rgba(255, 255, 255, 0.035); }
+    .code-line.active { background-color: var(--accent-dim); border-left-color: var(--accent); }
+    .code-line.inspected {
+      background-color: var(--info-dim); border-left-color: var(--info);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+    .code-line.in-module { background-color: rgba(74, 222, 128, 0.08); border-left-color: var(--accent); }
+    .code-line.in-subblock {
+      background-color: rgba(56, 189, 248, 0.18) !important;
+      border-left-color: var(--info) !important;
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.3);
+    }
+    .code-line.dimmed-outside { opacity: 0.35; }
+    .code-line.hidden-outside { display: none; }
+
+    .module-start-banner {
+      display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 4px 48px;
+      padding: 3px 10px; border-radius: 6px; background: rgba(74, 222, 128, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.4); color: var(--accent);
+      font-family: var(--font-sans); font-size: 11px; font-weight: 600;
+    }
+    .line-num {
+      width: 46px; min-width: 46px; text-align: right; padding-right: 12px;
+      color: var(--text-muted); user-select: none; position: relative; font-size: 11.5px;
+    }
+    .code-line.active .line-num { color: var(--accent); font-weight: 700; }
+    .code-line.active .line-num::before {
+      content: '▶'; position: absolute; left: 6px; top: 0; font-size: 9px; color: var(--accent);
+    }
+    .line-text { white-space: pre; tab-size: 4; }
+    .tok-kw { color: #c084fc; font-weight: 500; }
+    .tok-type { color: #38bdf8; }
+    .tok-str { color: #86efac; }
+    .tok-num { color: #fbbf24; }
+    .tok-com { color: #6b7280; font-style: italic; }
+
+    .code-editor-wrap { display: none; flex: 1; overflow: hidden; }
+    .code-editor-wrap.active { display: flex; }
+    .editor-gutter {
+      width: 46px; min-width: 46px; background: #1a1a1a; border-right: 1px solid var(--border);
+      padding: 10px 8px 10px 0; text-align: right; font-family: var(--font-mono);
+      font-size: 11.5px; line-height: 1.65; color: var(--text-muted); overflow: hidden; user-select: none;
+    }
+    .code-textarea {
+      flex: 1; background: var(--bg-panel); color: var(--text-primary); border: none; outline: none;
+      resize: none; padding: 10px 14px; font-family: var(--font-mono); font-size: 12.5px;
+      line-height: 1.65; white-space: pre; overflow: auto; tab-size: 4;
+    }
+
+    /* =========================================================================
+       7. RIGHT PANEL: BREADCRUMB, WATCHLIST, CARDS & VISUALIZER
+       ========================================================================= */
+    /* Sticky Top Strip inside Right Panel */
+    .viz-sticky-top {
+      background: #171717; border-bottom: 1px solid var(--border);
+      padding: 8px 14px; display: flex; flex-direction: column; gap: 8px; z-index: 12;
+    }
+    .breadcrumb-bar {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      font-size: 11.5px;
+    }
+    .breadcrumb-label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--text-muted); margin-right: 2px;
+    }
+    .crumb-pill {
+      padding: 2px 8px; border-radius: 6px; background: var(--bg-elevated);
+      border: 1px solid var(--border-strong); color: var(--text-secondary); font-weight: 500;
+    }
+    .crumb-pill.current {
+      background: var(--accent-dim); border-color: var(--accent); color: var(--accent);
+      font-weight: 700; box-shadow: 0 0 10px rgba(74, 222, 128, 0.2);
+    }
+    .crumb-sep { color: var(--text-muted); font-weight: 700; }
+
+    /* Sticky Variable Watchlist */
+    .watchlist-bar {
+      display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+    }
+    .watchlist-label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--info);
+    }
+    .watch-tile {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-mono); font-size: 11.5px;
+      background: var(--bg-elevated); border: 1px solid var(--border-strong);
+      border-radius: 7px; padding: 3px 8px; transition: all 0.2s;
+    }
+    .watch-tile.flashed {
+      border-color: var(--accent); background: var(--accent-dim);
+      box-shadow: 0 0 12px rgba(74, 222, 128, 0.25);
+    }
+    .watch-unpin {
+      background: none; border: none; color: var(--text-muted); cursor: pointer;
+      font-size: 11px; padding: 0 2px;
+    }
+    .watch-unpin:hover { color: var(--danger); }
+
+    .viz-scroll {
+      flex: 1; overflow: auto; padding: 16px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .viz-zoom-stage {
+      transform-origin: top center; transition: transform 0.15s ease-out;
+      width: 100%; max-width: 820px; display: flex; flex-direction: column; gap: 14px;
+    }
+
+    /* Predict Quiz Overlay Card */
+    .quiz-card {
+      display: none; background: #1e1b14; border: 1.5px solid var(--warn);
+      border-radius: 14px; padding: 14px 16px;
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.18);
+    }
+    .quiz-card.visible { display: flex; flex-direction: column; gap: 10px; }
+    .quiz-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .quiz-badge {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      background: var(--warn); color: #1c1917; padding: 2px 9px; border-radius: 999px;
+    }
+    .quiz-question { font-size: 13.5px; font-weight: 600; color: #fef3c7; line-height: 1.45; }
+    .quiz-options { display: flex; flex-direction: column; gap: 7px; }
+    .quiz-opt-btn {
+      text-align: left; padding: 9px 12px; border-radius: 9px;
+      border: 1px solid var(--border-strong); background: var(--bg-elevated);
+      color: var(--text-primary); font-size: 12.5px; cursor: pointer; transition: all 0.15s;
+    }
+    .quiz-opt-btn:hover:not(:disabled) { border-color: var(--warn); background: #2c281e; }
+    .quiz-opt-btn.correct { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); font-weight: 600; }
+    .quiz-opt-btn.wrong { border-color: var(--danger); background: var(--danger-dim); color: var(--danger); }
+    .quiz-feedback {
+      display: none; font-size: 12.5px; line-height: 1.5; padding: 8px 12px;
+      border-radius: 8px; background: rgba(255,255,255,0.04);
+    }
+    .quiz-feedback.visible { display: block; }
+
+    /* Module Guide Card */
+    .module-guide-card {
+      display: none; background: var(--bg-panel); border: 1.5px solid rgba(74, 222, 128, 0.45);
+      border-radius: 14px; overflow: hidden; box-shadow: 0 10px 26px rgba(0,0,0,0.38);
+    }
+    .module-guide-card.visible { display: block; }
+    .module-guide-header {
+      background: rgba(74, 222, 128, 0.08); border-bottom: 1px solid rgba(74, 222, 128, 0.22);
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .module-guide-body { padding: 13px 15px; display: flex; flex-direction: column; gap: 12px; }
+    .walkthrough-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .walkthrough-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); }
+    .walkthrough-list { display: flex; flex-direction: column; gap: 7px; }
+    .walkthrough-step {
+      background: var(--bg-elevated); border: 1px solid var(--border-strong);
+      border-radius: 10px; padding: 9px 11px; cursor: pointer; transition: all 0.15s;
+    }
+    .walkthrough-step:hover, .walkthrough-step.active {
+      border-color: var(--info); background: rgba(56, 189, 248, 0.11);
+    }
+    .walkthrough-step-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .walkthrough-step-name { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 12.5px; }
+    .step-num-badge {
+      width: 19px; height: 19px; border-radius: 50%; background: var(--accent-dim);
+      color: var(--accent); border: 1px solid rgba(74,222,128,0.4);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; flex-shrink: 0;
+    }
+    .walkthrough-step.active .step-num-badge { background: var(--info); color: #082f49; border-color: var(--info); }
+    .walkthrough-lines-pill {
+      font-family: var(--font-mono); font-size: 10.5px; color: var(--info);
+      background: var(--info-dim); border: 1px solid rgba(56,189,248,0.3);
+      padding: 1px 7px; border-radius: 999px; white-space: nowrap;
+    }
+    .walkthrough-step-desc { font-size: 12px; line-height: 1.5; color: #d1d5db; }
+
+    /* Beginner Explanation Card */
+    .explain-card {
+      background: var(--bg-panel); border: 1px solid var(--border-strong);
+      border-radius: 14px; overflow: hidden; box-shadow: 0 8px 22px rgba(0,0,0,0.32);
+    }
+    .explain-card.inspecting { border-color: var(--info); box-shadow: 0 0 16px rgba(56,189,248,0.16); }
+    .explain-header {
+      background: #1a1a1a; border-bottom: 1px solid var(--border);
+      padding: 9px 14px; display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; user-select: none;
+    }
+    .explain-header-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .explain-line-pill {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px; background: var(--accent-dim);
+      color: var(--accent); border: 1px solid rgba(74,222,128,0.35);
+    }
+    .explain-card.inspecting .explain-line-pill {
+      background: var(--info-dim); color: var(--info); border-color: rgba(56,189,248,0.4);
+    }
+    .explain-topic-badge {
+      font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px;
+      background: var(--bg-elevated); border: 1px solid var(--border-strong);
+    }
+    .explain-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .explain-card.collapsed .explain-body { display: none; }
+    .explain-code-preview {
+      font-family: var(--font-mono); font-size: 12px; background: #141414;
+      border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px;
+      overflow-x: auto; white-space: pre;
+    }
+    .explain-text { font-size: 13px; line-height: 1.55; }
+    .explain-analogy {
+      background: rgba(251, 191, 36, 0.08); border-left: 3px solid var(--warn);
+      border-radius: 0 8px 8px 0; padding: 7px 11px; font-size: 12px; color: #fde68a;
+    }
+    .explain-now {
+      background: rgba(74, 222, 128, 0.1); border: 1px solid rgba(74, 222, 128, 0.3);
+      border-radius: 8px; padding: 7px 11px; font-size: 12px; color: #d1fae5;
+    }
+    .explain-words-title {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--text-secondary); margin-bottom: 5px;
+    }
+    .explain-words-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .word-chip {
+      display: inline-flex; align-items: center; gap: 5px; background: var(--bg-elevated);
+      border: 1px solid var(--border-strong); border-radius: 7px; padding: 3px 8px; font-size: 11px;
+    }
+    .word-chip code { font-family: var(--font-mono); color: var(--accent); font-weight: 600; }
+    .word-chip span { color: var(--text-secondary); }
+
+    /* Green-Bordered Scope Card */
+    .scope-card {
+      background: var(--bg-panel); border: 1.5px solid var(--accent); border-radius: 14px;
+      box-shadow: 0 0 24px rgba(74, 222, 128, 0.09), 0 12px 28px rgba(0,0,0,0.42);
+      overflow: hidden;
+    }
+    .scope-header {
+      background: rgba(74, 222, 128, 0.06); border-bottom: 1px solid rgba(74, 222, 128, 0.22);
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+    }
+    .scope-title-wrap { display: flex; align-items: center; gap: 8px; }
+    .scope-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .scope-title { font-family: var(--font-mono); font-weight: 700; font-size: 13.5px; }
+    .step-caption {
+      font-size: 11.5px; color: var(--accent); background: rgba(74,222,128,0.12);
+      border: 1px solid rgba(74,222,128,0.3); padding: 2px 10px; border-radius: 999px; font-weight: 500;
+    }
+
+    /* Before -> After Change Pills Banner */
+    .diff-banner {
+      display: none; padding: 8px 14px; background: rgba(74, 222, 128, 0.09);
+      border-bottom: 1px solid rgba(74, 222, 128, 0.22);
+      flex-wrap: wrap; align-items: center; gap: 7px;
+    }
+    .diff-banner.visible { display: flex; }
+    .diff-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--accent); }
+    .diff-pill {
+      display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-mono);
+      font-size: 11.5px; background: #14261c; border: 1px solid var(--accent);
+      border-radius: 999px; padding: 2px 10px; animation: popIn 0.25s ease;
+    }
+    .diff-old { color: var(--text-muted); text-decoration: line-through; }
+    .diff-arrow { color: var(--accent); font-weight: 700; }
+    .diff-new { color: var(--accent); font-weight: 700; }
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0.4; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Local Variables Bar with Pin Button */
+    .vars-bar {
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 7px; background: #1a1a1a;
+    }
+    .var-pill {
+      display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px;
+      font-family: var(--font-mono); font-size: 11.5px; background: var(--bg-elevated);
+      border: 1px solid var(--border-strong); padding: 4px 9px; border-radius: 8px;
+      transition: all 0.2s;
+    }
+    .var-pill.changed {
+      border-color: var(--accent); background: rgba(74, 222, 128, 0.16);
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.22);
+    }
+    .var-pill-top { display: inline-flex; align-items: center; gap: 5px; }
+    .var-name { color: var(--text-secondary); }
+    .var-eq { color: var(--text-muted); }
+    .var-val { color: var(--text-primary); font-weight: 600; }
+    .var-pill.changed .var-val { color: var(--accent); }
+    .var-hint { font-family: var(--font-sans); font-size: 10px; color: var(--text-muted); }
+    .pin-btn {
+      background: none; border: none; cursor: pointer; font-size: 11px;
+      opacity: 0.45; transition: opacity 0.15s, transform 0.15s; padding: 0 2px;
+    }
+    .pin-btn:hover, .pin-btn.pinned { opacity: 1; transform: scale(1.15); }
+
+    .stage-body { padding: 16px; min-height: 220px; display: flex; flex-direction: column; gap: 16px; }
+
+    /* =========================================================================
+       8. PARALLEL ARRAYS WITH ROW-LINKING HOVER/TAP
+       ========================================================================= */
+    .linked-record-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(74, 222, 128, 0.12); border: 1px solid var(--accent);
+      border-radius: 9px; padding: 7px 12px; font-family: var(--font-mono);
+      font-size: 11.5px; color: #d1fae5;
+    }
+    .linked-record-banner.visible { display: flex; }
+    .ds-section { display: flex; flex-direction: column; gap: 7px; }
+    .ds-section-title {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--text-secondary);
+    }
+    .ds-section-title .meta { font-family: var(--font-mono); color: var(--accent); text-transform: none; }
+    .parallel-grid-wrap { overflow-x: auto; padding-bottom: 18px; }
+    .parallel-table { width: 100%; border-collapse: separate; border-spacing: 5px; font-family: var(--font-mono); font-size: 11.5px; }
+    .parallel-table th { font-size: 10.5px; color: var(--text-muted); font-weight: 600; padding: 2px 6px; text-align: center; }
+    .parallel-table td.row-label { text-align: right; color: var(--info); font-weight: 600; padding-right: 8px; white-space: nowrap; width: 118px; }
+
+    .arr-cell {
+      background: var(--bg-elevated); border: 1.5px solid var(--border-strong);
+      border-radius: 8px; padding: 6px 9px; text-align: center; min-width: 88px;
+      transition: all 0.2s ease; cursor: pointer;
+    }
+    .arr-cell.active-col {
+      border-color: var(--accent); background: rgba(74, 222, 128, 0.13);
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.18);
+    }
+    .arr-cell.linked-hover {
+      border-color: var(--accent) !important;
+      background: rgba(74, 222, 128, 0.22) !important;
+      box-shadow: 0 0 14px rgba(74, 222, 128, 0.45) !important;
+      transform: scale(1.03);
+    }
+    .arr-cell.shift-src { border-color: var(--warn); background: var(--warn-dim); }
+    .arr-cell.null-slot { border-style: dashed; border-color: #3a3a3a; background: #171717; color: var(--text-muted); cursor: default; }
+
+    .status-chip { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; }
+    .status-chip.paused { background: var(--warn-dim); color: var(--warn); }
+    .status-chip.active { background: var(--accent-dim); color: var(--accent); }
+
+    .shift-banner {
+      display: flex; align-items: center; gap: 8px; background: var(--accent-dim);
+      border: 1px solid rgba(74,222,128,0.35); border-radius: 8px; padding: 6px 12px;
+      font-family: var(--font-mono); font-size: 11.5px; color: var(--accent);
+    }
+    .col-pointers-row td { vertical-align: top; text-align: center; padding-top: 2px; }
+    .inline-ptr-stack { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .tx-list { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tx-item {
+      font-family: var(--font-mono); font-size: 11px; background: var(--bg-elevated);
+      border: 1px solid var(--border-strong); border-radius: 7px; padding: 4px 9px; color: var(--accent);
+    }
+
+    /* =========================================================================
+       9. LINKED LIST & CLASSIC ARRAY VISUALIZER
+       ========================================================================= */
+    .ll-stage {
+      position: relative; width: 100%; min-height: 205px;
+      display: flex; align-items: center; justify-content: center; overflow-x: auto; padding: 8px 0;
+    }
+    .ll-canvas { position: relative; height: 195px; }
+    .ll-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+    .ll-node {
+      position: absolute; top: 42px; width: 56px; height: 56px; border-radius: 50%;
+      background: var(--bg-elevated); border: 2.5px solid #525252;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 16px; font-weight: 700;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1); z-index: 2;
+    }
+    .ll-node.active { border-color: var(--accent); box-shadow: 0 0 18px rgba(74,222,128,0.35); color: var(--accent); background: #1b2e22; }
+    .ll-node.sorted { border-color: var(--info); color: var(--info); background: rgba(56,189,248,0.1); }
+    .ll-node.dimmed { opacity: 0.32; }
+    .node-index-top { position: absolute; top: -21px; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); }
+    .null-box {
+      position: absolute; top: 52px; width: 48px; height: 36px; border-radius: 8px;
+      border: 1.5px dashed #525252; background: #171717;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); z-index: 2;
+    }
+    .ptr-badge {
+      position: absolute; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center;
+      transition: left 0.4s cubic-bezier(0.22, 1, 0.36, 1), top 0.3s ease; z-index: 5; pointer-events: none;
+    }
+    .ptr-stem { width: 2px; height: 11px; background: var(--accent); position: relative; }
+    .ptr-stem::before {
+      content: ''; position: absolute; top: -4px; left: -3px;
+      border-left: 4px solid transparent; border-right: 4px solid transparent; border-bottom: 5px solid var(--accent);
+    }
+    .ptr-pill {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      padding: 2px 8px; border-radius: 6px; background: var(--accent-dim);
+      border: 1px solid var(--accent); color: var(--accent); white-space: nowrap;
+    }
+    .ptr-pill.secondary { background: var(--info-dim); border-color: var(--info); color: var(--info); }
+    .ptr-badge.secondary .ptr-stem { background: var(--info); }
+    .ptr-badge.secondary .ptr-stem::before { border-bottom-color: var(--info); }
+    .ptr-pill.warn { background: var(--warn-dim); border-color: var(--warn); color: var(--warn); }
+    .ptr-badge.warn .ptr-stem { background: var(--warn); }
+    .ptr-badge.warn .ptr-stem::before { border-bottom-color: var(--warn); }
+
+    /* =========================================================================
+       10. LIVE INTERACTIVE CONSOLE
+       ========================================================================= */
+    .console-card {
+      background: #141414; border: 1px solid var(--border-strong);
+      border-radius: 12px; overflow: hidden;
+    }
+    .console-header {
+      background: #1a1a1a; border-bottom: 1px solid var(--border);
+      padding: 7px 12px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .console-title { font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); font-weight: 600; }
+    .console-mode-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .console-body {
+      padding: 10px 14px; font-family: var(--font-mono); font-size: 11.5px;
+      line-height: 1.55; max-height: 180px; overflow-y: auto; color: #d1d5db;
+    }
+    .console-line.input-echo { color: var(--accent); font-weight: 600; }
+    .console-line.error-msg { color: var(--danger); }
+    .console-line.success-msg { color: var(--accent); }
+
+    .console-interactive-area {
+      border-top: 1px solid var(--border); background: #181818;
+      padding: 8px 12px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .quick-replies { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .quick-reply-btn {
+      font-family: var(--font-mono); font-size: 11px; padding: 3px 9px;
+      border-radius: 999px; border: 1px solid rgba(74, 222, 128, 0.4);
+      background: rgba(74, 222, 128, 0.1); color: var(--accent); cursor: pointer;
+    }
+    .quick-reply-btn:hover { background: var(--accent); color: var(--accent-text); }
+    .console-input-row { display: flex; align-items: center; gap: 8px; }
+    .console-prompt-arrow { font-family: var(--font-mono); color: var(--accent); font-weight: 700; }
+    .console-input {
+      flex: 1; background: #121212; border: 1px solid var(--border-strong);
+      border-radius: 7px; padding: 6px 10px; color: var(--accent);
+      font-family: var(--font-mono); font-size: 12px;
+    }
+    .console-input:focus { border-color: var(--accent); }
+
+    /* =========================================================================
+       11. BOTTOM PLAYBACK BAR
+       ========================================================================= */
+    .playback-bar {
+      min-height: 62px; background: var(--bg-bar); border-top: 1px solid var(--border);
+      display: flex; align-items: center; padding: 6px 16px; gap: 14px; z-index: 25;
+    }
+    .transport-controls { display: flex; align-items: center; gap: 8px; }
+    .btn-step {
+      width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: var(--bg-elevated); color: var(--text-primary);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .btn-step:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .btn-step:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-play {
+      width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--accent);
+      background: rgba(74, 222, 128, 0.1); color: var(--accent);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      box-shadow: 0 0 12px rgba(74, 222, 128, 0.2);
+    }
+    .btn-play:hover { background: var(--accent); color: var(--accent-text); }
+    .step-counter {
+      font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary);
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      padding: 5px 10px; border-radius: 8px; min-width: 98px; text-align: center; white-space: nowrap;
+    }
+    .step-counter strong { color: var(--accent); }
+
+    .scrubber-wrap {
+      flex: 1; display: flex; flex-direction: column; justify-content: center;
+      position: relative; height: 36px; cursor: pointer; user-select: none; min-width: 100px;
+    }
+    .scrubber-track { height: 6px; background: #2c2c2c; border-radius: 999px; position: relative; width: 100%; }
+    .scrubber-fill { height: 100%; background: var(--accent); border-radius: 999px; width: 0%; }
+    .scrubber-thumb {
+      position: absolute; top: 50%; left: 0%; width: 14px; height: 14px; border-radius: 50%;
+      background: var(--accent); border: 2px solid #121212; box-shadow: 0 0 10px var(--accent);
+      transform: translate(-50%, -50%);
+    }
+    .scrubber-ticks {
+      position: absolute; top: 22px; left: 0; right: 0; height: 7px;
+      display: flex; justify-content: space-between; pointer-events: none;
+    }
+    .scrubber-tick { width: 2px; height: 5px; background: #404040; border-radius: 1px; }
+    .scrubber-tick.passed { background: rgba(74, 222, 128, 0.55); }
+    .scrubber-tick.quiz-mark { background: var(--warn) !important; height: 7px; width: 3px; }
+
+    .speed-control {
+      display: flex; align-items: center; gap: 6px; background: var(--bg-elevated);
+      border: 1px solid var(--border); padding: 5px 9px; border-radius: 8px; white-space: nowrap;
+    }
+    .speed-control input[type="range"] { width: 68px; accent-color: var(--accent); cursor: pointer; }
+    .speed-val { font-family: var(--font-mono); font-size: 11.5px; color: var(--accent); min-width: 32px; text-align: right; }
+
+    .toast {
+      position: fixed; top: 66px; right: 18px; background: var(--bg-elevated);
+      border: 1px solid var(--accent); color: var(--text-primary); padding: 8px 14px;
+      border-radius: 8px; font-size: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      opacity: 0; transform: translateY(-8px); pointer-events: none; transition: all 0.2s; z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* =========================================================================
+       12. MOBILE-FRIENDLY RESPONSIVE VIEW (<= 900px)
+       ========================================================================= */
+    @media (max-width: 900px) {
+      .toolbar { flex-wrap: wrap; padding: 8px 10px; }
+      .toolbar-controls { width: 100%; }
+      .mobile-tabs { display: flex; }
+      .resizer { display: none; }
+      .panel { width: 100% !important; min-width: 0; }
+      .panel-left { border-right: none; }
+      .split-container[data-mobile-tab="code"] .panel-right { display: none; }
+      .split-container[data-mobile-tab="viz"] .panel-left { display: none; }
+      .playback-bar { flex-wrap: wrap; padding: 8px 10px; gap: 8px; }
+      .scrubber-wrap { order: 3; width: 100%; flex: none; }
+      .zoom-control { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== TOP TOOLBAR ==================== -->
+    <header class="toolbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>CodeTrace</span>
+      </div>
+
+      <div class="toolbar-controls">
+        <div class="control-group hide-in-presentation">
+          <select id="langSelect" class="select-dark" title="Language">
+            <option value="java" selected>Java</option>
+            <option value="javascript">JavaScript</option>
+            <option value="python">Python</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <select id="exampleSelect" class="select-dark" title="Example codes">
+            <option value="cafe" selected>JavaApplication18 (Internet Cafe System)</option>
+            <option value="linkedlist">Reverse Singly Linked List</option>
+            <option value="bubblesort">Bubble Sort (In-Place Array)</option>
+            <option value="binarysearch">Binary Search (Two Pointers)</option>
+          </select>
+        </div>
+
+        <button id="editToggleBtn" class="btn hide-in-presentation" title="Edit Code">
+          <span>Edit code</span>
+        </button>
+
+        <div class="mode-pill-toggle" id="explainModeToggle" title="Explanation Style">
+          <button type="button" class="mode-pill-btn active" data-mode="beginner">Simple Words</button>
+          <button type="button" class="mode-pill-btn" data-mode="technical">Technical</button>
+        </div>
+
+        <button id="quizToggleBtn" class="btn" title="Pause before key steps and predict what happens next">
+          <span>Predict Quiz</span>
+          <span id="quizScoreBadge" class="quiz-score-badge">0/0</span>
+        </button>
+
+        <button id="presentationBtn" class="btn" title="Classroom Presentation Mode">
+          <span>Presentation Mode</span>
+        </button>
+
+        <div class="zoom-control hide-in-presentation" title="Zoom Visualizer">
+          <span class="control-label">Zoom</span>
+          <input id="zoomSlider" type="range" min="60" max="140" value="100" step="5" />
+          <span id="zoomValue" class="zoom-value">100%</span>
+        </div>
+
+        <button id="runBtn" class="btn btn-run" title="Run / Regenerate Trace">
+          <span>▶ Run code</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== MODULE EXPLORER BAR ==================== -->
+    <nav id="moduleBar" class="module-bar" aria-label="Code Modules"></nav>
+
+    <!-- ==================== PRESENTATION SLIDE NAVIGATOR ==================== -->
+    <div id="slideNavBar" class="slide-nav-bar">
+      <div class="slide-nav-info">
+        <div class="slide-nav-top">
+          <span id="slideCounterPill" class="slide-counter-pill">Slide 1 / 9</span>
+          <span id="slideTitle" class="slide-title">Module Title</span>
+        </div>
+        <div id="slideSummary" class="slide-summary">Plain-English summary of this module</div>
+      </div>
+      <div class="slide-nav-actions">
+        <button id="prevSlideBtn" class="btn">← Previous Slide</button>
+        <button id="nextSlideBtn" class="btn active">Next Slide →</button>
+        <button id="exitPresentationBtn" class="btn">Exit Presentation (Esc)</button>
+      </div>
+    </div>
+
+    <!-- ==================== MOBILE TAB SWITCHER ==================== -->
+    <div class="mobile-tabs" id="mobileTabs">
+      <button type="button" class="mobile-tab-btn active" data-tab="code">
+        <span>Code</span><span class="tab-update-dot"></span>
+      </button>
+      <button type="button" class="mobile-tab-btn" data-tab="viz">
+        <span>Visualizer</span><span class="tab-update-dot"></span>
+      </button>
+    </div>
+
+    <!-- ==================== MAIN SPLIT VIEW ==================== -->
+    <main class="split-container" id="splitContainer" data-mobile-tab="code">
+      <!-- LEFT PANEL: CODE VIEWER / EDITOR -->
+      <section class="panel panel-left" id="leftPanel">
+        <div class="panel-header">
+          <div class="file-tab">
+            <span id="fileNameLabel">JavaApplication18.java</span>
+            <span id="moduleRangeBadge" class="module-range-badge"></span>
+          </div>
+          <div class="panel-header-actions">
+            <button id="focusModeToggleBtn" class="btn btn-mini" style="display:none;">Focus Module Only</button>
+            <span id="modeBadge" class="mode-badge">Viewing</span>
+          </div>
+        </div>
+
+        <div class="code-container">
+          <div id="codeViewer" class="code-viewer"></div>
+          <div id="codeEditorWrap" class="code-editor-wrap">
+            <div id="editorGutter" class="editor-gutter"></div>
+            <textarea id="codeTextarea" class="code-textarea" spellcheck="false"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- DRAGGABLE RESIZER -->
+      <div class="resizer" id="resizer" title="Drag to resize panels"></div>
+
+      <!-- RIGHT PANEL: LIVE VISUALIZER -->
+      <section class="panel panel-right">
+        <!-- STICKY TOP: BREADCRUMB + VARIABLE WATCHLIST -->
+        <div class="viz-sticky-top">
+          <div class="breadcrumb-bar" id="breadcrumbBar"></div>
+          <div class="watchlist-bar" id="watchlistBar"></div>
+        </div>
+
+        <div class="viz-scroll">
+          <div class="viz-zoom-stage" id="vizZoomStage">
+            <!-- PREDICT QUIZ OVERLAY CARD -->
+            <div class="quiz-card" id="quizCard">
+              <div class="quiz-header">
+                <span class="quiz-badge">Pause & Predict!</span>
+                <span style="font-size:11.5px;color:var(--warn);" id="quizProgressLabel">Quiz Checkpoint</span>
+              </div>
+              <div class="quiz-question" id="quizQuestion"></div>
+              <div class="quiz-options" id="quizOptions"></div>
+              <div class="quiz-feedback" id="quizFeedback"></div>
+              <div>
+                <button id="quizContinueBtn" class="btn btn-run btn-mini" style="display:none;">Continue ▶</button>
+              </div>
+            </div>
+
+            <!-- MODULE GUIDE CARD -->
+            <div class="module-guide-card" id="moduleGuideCard">
+              <div class="module-guide-header">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <strong id="moduleGuideTitle" style="font-size:14px;">Module</strong>
+                  <span class="explain-line-pill" id="moduleGuideLines">Lines 1–10</span>
+                </div>
+                <button id="watchModuleRunBtn" class="btn btn-run btn-mini">▶ Watch This Module Run</button>
+              </div>
+              <div class="module-guide-body">
+                <div class="explain-text" id="moduleGuideOverview"></div>
+                <div class="explain-analogy" id="moduleGuideAnalogy" style="display:none;"></div>
+                <div class="walkthrough-header">
+                  <span class="walkthrough-title">How This Module Works (Click/Hover Step to Highlight Code)</span>
+                  <div style="display:flex;gap:6px;">
+                    <button id="prevPartBtn" class="btn btn-mini">← Prev Part</button>
+                    <button id="nextPartBtn" class="btn btn-mini">Next Part →</button>
+                  </div>
+                </div>
+                <div class="walkthrough-list" id="moduleWalkthroughList"></div>
+                <div id="moduleVarsSection">
+                  <div class="explain-words-title">Variables & Arrays Used Here</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;" id="moduleVarsList"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- HOW THIS LINE WORKS CARD (COLLAPSIBLE) -->
+            <div class="explain-card" id="explainCard">
+              <div class="explain-header" id="explainHeader">
+                <div class="explain-header-left">
+                  <span class="explain-line-pill" id="explainLinePill">Line 1</span>
+                  <span class="explain-topic-badge" id="explainTopicBadge">How This Line Works</span>
+                  <span style="font-size:10.5px;color:var(--text-secondary);" id="explainStyleTag">Simple Words</span>
+                </div>
+                <span id="explainChevron" style="color:var(--text-secondary);">▾</span>
+              </div>
+              <div class="explain-body">
+                <div class="explain-code-preview" id="explainCodePreview"></div>
+                <div class="explain-text" id="explainText"></div>
+                <div class="explain-analogy" id="explainAnalogy" style="display:none;"></div>
+                <div class="explain-now" id="explainNow"></div>
+                <div id="explainWordsSection" style="display:none;">
+                  <div class="explain-words-title">Coding Words on This Line</div>
+                  <div class="explain-words-grid" id="explainWordsGrid"></div>
+                </div>
+                <div style="display:none;gap:8px;flex-wrap:wrap;" id="inspectActions">
+                  <button id="jumpToStepBtn" class="btn active btn-mini">Jump to Step</button>
+                  <button id="backToActiveBtn" class="btn btn-mini">Back to Current Step</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- GREEN-BORDERED SCOPE CARD -->
+            <div class="scope-card">
+              <div class="scope-header">
+                <div class="scope-title-wrap">
+                  <span class="scope-dot"></span>
+                  <span class="scope-title" id="scopeTitle">JavaApplication18.main</span>
+                </div>
+                <span class="step-caption" id="stepCaption">Initializing...</span>
+              </div>
+
+              <!-- BEFORE -> AFTER CHANGE PILLS -->
+              <div class="diff-banner" id="diffBanner"></div>
+
+              <!-- LOCAL VARIABLES -->
+              <div class="vars-bar" id="varsBar"></div>
+
+              <!-- ANIMATED DATA STRUCTURE STAGE -->
+              <div class="stage-body" id="stageBody"></div>
+            </div>
+
+            <!-- LIVE INTERACTIVE CONSOLE (JavaApplication18) -->
+            <div class="console-card" id="consoleCard">
+              <div class="console-header">
+                <span class="console-title">SYSTEM CONSOLE (Scanner stdin / stdout)</span>
+                <div class="console-mode-bar hide-in-presentation">
+                  <select id="scenarioSelect" class="select-dark" style="padding:3px 8px;font-size:11px;">
+                    <option value="s1">Scenario 1: Register → Admin Top-Up → Delete Shift</option>
+                    <option value="s2">Scenario 2: Admin Terminal Control → Add Tariff</option>
+                    <option value="s3" selected>Scenario 3: Customer Login → Buy Promo → Start Session</option>
+                    <option value="interactive">Live Interactive Console Mode</option>
+                  </select>
+                </div>
+              </div>
+              <div class="console-body" id="consoleBody"></div>
+              <div class="console-interactive-area" id="consoleInteractiveArea">
+                <div class="quick-replies" id="quickReplies"></div>
+                <div class="console-input-row">
+                  <span class="console-prompt-arrow">&gt;</span>
+                  <input id="consoleInput" class="console-input" type="text" placeholder="Type input & press Enter (switches to Live Interactive Mode)..." />
+                  <button id="consoleSendBtn" class="btn active btn-mini">Send</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== BOTTOM PLAYBACK BAR ==================== -->
+    <footer class="playback-bar">
+      <div class="transport-controls">
+        <button id="resetBtn" class="btn-step" title="Reset to Step 1 (R)">|&lt;</button>
+        <button id="stepBackBtn" class="btn-step" title="Step Back (Left Arrow)">&lt;&lt;</button>
+        <button id="playPauseBtn" class="btn-play" title="Play / Pause (Space)">
+          <svg id="playIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px;"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <svg id="pauseIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </button>
+        <button id="stepFwdBtn" class="btn-step" title="Step Forward (Right Arrow)">&gt;&gt;</button>
+      </div>
+
+      <div class="step-counter" id="stepCounter">Step <strong>1</strong> / 1</div>
+
+      <div class="scrubber-wrap" id="scrubberWrap" title="Click or drag to scrub execution steps">
+        <div class="scrubber-track">
+          <div class="scrubber-fill" id="scrubberFill"></div>
+          <div class="scrubber-thumb" id="scrubberThumb"></div>
+        </div>
+        <div class="scrubber-ticks" id="scrubberTicks"></div>
+      </div>
+
+      <div class="speed-control" title="Playback Speed">
+        <span class="control-label">Speed</span>
+        <input id="speedSlider" type="range" min="0.5" max="3" step="0.25" value="1" />
+        <span id="speedVal" class="speed-val">1.0x</span>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* =========================================================================
+       1. COMPLETE JAVAAPPLICATION18 CODE (WITH CUSTOMER DASHBOARD BRANCH B)
+       ========================================================================= */
+    const CAFE_JAVA_CODE = `package javaapplication18;
+
+import java.util.Scanner;
+
+public class JavaApplication18 {
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        // 1. STORAGE (Parallel Arrays & Literals)
+        final int MAX_RECORDS = 50;
+
+        // Customer Account & Session Arrays
+        String[] usernames = new String[MAX_RECORDS];
+        String[] passwords = new String[MAX_RECORDS];
+        double[] credits = new double[MAX_RECORDS];
+        int[] remainingMins = new int[MAX_RECORDS];
+        boolean[] isPaused = new boolean[MAX_RECORDS];
+        int userCount = 0;
+
+        // Pricing & Tariffs Arrays
+        String[] tariffNames = new String[MAX_RECORDS];
+        double[] tariffPrices = new double[MAX_RECORDS];
+        int[] tariffMinutes = new int[MAX_RECORDS];
+        int tariffCount = 0;
+
+        // Sales & Transactions Arrays
+        String[] transactions = new String[MAX_RECORDS];
+        int transCount = 0;
+        double totalRevenue = 0.0;
+
+        // 2. INITIALIZED DATA
+        usernames[0] = "user1";
+        passwords[0] = "1234";
+        credits[0] = 50.0;
+        remainingMins[0] = 60;
+        isPaused[0] = true;
+        userCount = 1;
+
+        tariffNames[0] = "1 Hour Regular";
+        tariffPrices[0] = 20.0;
+        tariffMinutes[0] = 60;
+
+        tariffNames[1] = "3 Hours Promo";
+        tariffPrices[1] = 40.0;
+        tariffMinutes[1] = 180;
+        tariffCount = 2;
+
+        // 3. MAIN AUTHENTICATION MENU LOOP
+        boolean isSystemRunning = true;
+        while (isSystemRunning) {
+            System.out.println("\\n====================================");
+            System.out.println("        AUTHENTICATION MENU         ");
+            System.out.println("====================================");
+            System.out.println("1. Register Customer");
+            System.out.println("2. Login");
+            System.out.println("3. Exit");
+            System.out.print("Enter choice (1-3): ");
+
+            if (!sc.hasNextInt()) {
+                System.out.println("[Error] Invalid input. Please enter a number (1-3).");
+                sc.nextLine();
+                continue;
+            }
+            int mainChoice = sc.nextInt();
+            sc.nextLine();
+
+            switch (mainChoice) {
+                case 1:
+                    // --- REGISTER CUSTOMER (CREATE) ---
+                    if (userCount >= MAX_RECORDS) {
+                        System.out.println("[Error] Maximum customer storage reached.");
+                        break;
+                    }
+                    System.out.print("Enter new username: ");
+                    String regUsername = sc.nextLine().trim();
+                    if (regUsername.isEmpty() || regUsername.equalsIgnoreCase("admin")) {
+                        System.out.println("[Error] Invalid or reserved username.");
+                        break;
+                    }
+                    boolean isDuplicate = false;
+                    for (int i = 0; i < userCount; i++) {
+                        if (usernames[i].equalsIgnoreCase(regUsername)) {
+                            isDuplicate = true;
+                            break;
+                        }
+                    }
+                    if (isDuplicate) {
+                        System.out.println("[Error] Username already exists. Choose another.");
+                        break;
+                    }
+                    System.out.print("Enter new password: ");
+                    String regPassword = sc.nextLine().trim();
+                    if (regPassword.isEmpty()) {
+                        System.out.println("[Error] Password cannot be empty.");
+                        break;
+                    }
+                    usernames[userCount] = regUsername;
+                    passwords[userCount] = regPassword;
+                    credits[userCount] = 0.0;
+                    remainingMins[userCount] = 0;
+                    isPaused[userCount] = true;
+                    userCount++;
+                    System.out.println("[Success] Customer '" + regUsername + "' registered!");
+                    break;
+
+                case 2:
+                    // LOGIN & ROLE CHECK
+                    System.out.print("Username: ");
+                    String inputUser = sc.nextLine().trim();
+                    System.out.print("Password: ");
+                    String inputPass = sc.nextLine().trim();
+
+                    // BRANCH A: ADMIN ROLE
+                    if (inputUser.equals("admin") && inputPass.equals("admin123")) {
+                        boolean isAdminLoggedIn = true;
+                        while (isAdminLoggedIn) {
+                            System.out.println("\\n------------------------------------");
+                            System.out.println("          ADMIN DASHBOARD           ");
+                            System.out.println("------------------------------------");
+                            System.out.println("1. Terminal Control");
+                            System.out.println("2. Digital Credit CRUD");
+                            System.out.println("3. Pricing And Tariffs");
+                            System.out.println("4. Sales Report");
+                            System.out.println("5. Logout");
+                            System.out.print("Enter choice (1-5): ");
+
+                            if (!sc.hasNextInt()) {
+                                System.out.println("[Error] Invalid input. Enter a number (1-5).");
+                                sc.nextLine();
+                                continue;
+                            }
+                            int adminChoice = sc.nextInt();
+                            sc.nextLine();
+
+                            switch (adminChoice) {
+                                case 1:
+                                    // --- 1. TERMINAL CONTROL ---
+                                    System.out.print("Enter customer username: ");
+                                    String targetUser = sc.nextLine().trim();
+                                    int targetIndex = -1;
+                                    for (int i = 0; i < userCount; i++) {
+                                        if (usernames[i].equals(targetUser)) {
+                                            targetIndex = i;
+                                            break;
+                                        }
+                                    }
+                                    if (targetIndex == -1) {
+                                        System.out.println("[Error] Customer not found.");
+                                        break;
+                                    }
+                                    System.out.println("\\n[Terminal Control: " + usernames[targetIndex] + "]");
+                                    System.out.println("1. Start Time  2. Pause Time  3. Extend Time  4. Lock PC");
+                                    System.out.print("Enter choice (1-4): ");
+                                    int tcChoice = sc.nextInt();
+                                    sc.nextLine();
+                                    switch (tcChoice) {
+                                        case 1:
+                                            if (remainingMins[targetIndex] <= 0) {
+                                                System.out.println("[Warning] Cannot start time with 0 minutes.");
+                                            } else {
+                                                isPaused[targetIndex] = false;
+                                                System.out.println("[Success] Time started for " + usernames[targetIndex] + ".");
+                                            }
+                                            break;
+                                        case 2:
+                                            isPaused[targetIndex] = true;
+                                            System.out.println("[Success] Time paused for " + usernames[targetIndex] + ".");
+                                            break;
+                                        case 3:
+                                            System.out.print("Enter minutes to add: ");
+                                            int addMins = sc.nextInt();
+                                            sc.nextLine();
+                                            if (addMins > 0) {
+                                                remainingMins[targetIndex] += addMins;
+                                                System.out.println("[Success] Extended! New time: " + remainingMins[targetIndex] + " mins.");
+                                            }
+                                            break;
+                                        case 4:
+                                            remainingMins[targetIndex] = 0;
+                                            isPaused[targetIndex] = true;
+                                            System.out.println("[Success] PC Locked for " + usernames[targetIndex] + ".");
+                                            break;
+                                    }
+                                    break;
+
+                                case 2:
+                                    // --- 2. DIGITAL CREDIT CRUD ---
+                                    System.out.println("\\n[Digital Credit CRUD]");
+                                    System.out.println("1. Create  2. Read  3. Update (Top-Up)  4. Delete");
+                                    System.out.print("Enter choice (1-4): ");
+                                    int crudChoice = sc.nextInt();
+                                    sc.nextLine();
+                                    switch (crudChoice) {
+                                        case 2:
+                                            // READ
+                                            System.out.println("\\n--- CUSTOMER ACCOUNTS ---");
+                                            for (int i = 0; i < userCount; i++) {
+                                                System.out.println((i + 1) + ". " + usernames[i] + " | PHP " + credits[i] + " | " + remainingMins[i] + " mins");
+                                            }
+                                            break;
+                                        case 3:
+                                            // UPDATE (TOP-UP)
+                                            System.out.print("Enter customer username to top-up: ");
+                                            String topUser = sc.nextLine().trim();
+                                            int topIndex = -1;
+                                            for (int i = 0; i < userCount; i++) {
+                                                if (usernames[i].equals(topUser)) { topIndex = i; break; }
+                                            }
+                                            if (topIndex == -1) { System.out.println("[Error] Customer not found."); break; }
+                                            System.out.print("Enter top-up amount (PHP): ");
+                                            double topAmount = sc.nextDouble();
+                                            sc.nextLine();
+                                            if (topAmount > 0) {
+                                                credits[topIndex] += topAmount;
+                                                totalRevenue += topAmount;
+                                                if (transCount < MAX_RECORDS) {
+                                                    transactions[transCount] = "Top-Up: " + usernames[topIndex] + " (+PHP " + topAmount + ")";
+                                                    transCount++;
+                                                }
+                                                System.out.println("[Success] Top-up complete! New balance: PHP " + credits[topIndex]);
+                                            }
+                                            break;
+                                        case 4:
+                                            // DELETE (PARALLEL ARRAY LEFT SHIFT)
+                                            System.out.print("Enter customer username to delete: ");
+                                            String delUser = sc.nextLine().trim();
+                                            int delIndex = -1;
+                                            for (int i = 0; i < userCount; i++) {
+                                                if (usernames[i].equals(delUser)) { delIndex = i; break; }
+                                            }
+                                            if (delIndex == -1) {
+                                                System.out.println("[Error] Customer not found.");
+                                            } else {
+                                                for (int i = delIndex; i < userCount - 1; i++) {
+                                                    usernames[i] = usernames[i + 1];
+                                                    passwords[i] = passwords[i + 1];
+                                                    credits[i] = credits[i + 1];
+                                                    remainingMins[i] = remainingMins[i + 1];
+                                                    isPaused[i] = isPaused[i + 1];
+                                                }
+                                                userCount--;
+                                                System.out.println("[Success] Customer '" + delUser + "' deleted.");
+                                            }
+                                            break;
+                                    }
+                                    break;
+
+                                case 3:
+                                    // --- 3. PRICING AND TARIFFS CRUD ---
+                                    System.out.println("\\n[Pricing And Tariffs] 1. View  2. Add  3. Update  4. Delete");
+                                    System.out.print("Enter choice (1-4): ");
+                                    int tariffChoice = sc.nextInt();
+                                    sc.nextLine();
+                                    if (tariffChoice == 2 && tariffCount < MAX_RECORDS) {
+                                        System.out.print("Enter Tariff Name: ");
+                                        String tName = sc.nextLine().trim();
+                                        System.out.print("Enter Price (PHP): ");
+                                        double tPrice = sc.nextDouble();
+                                        System.out.print("Enter Minutes: ");
+                                        int tMins = sc.nextInt();
+                                        sc.nextLine();
+                                        tariffNames[tariffCount] = tName;
+                                        tariffPrices[tariffCount] = tPrice;
+                                        tariffMinutes[tariffCount] = tMins;
+                                        tariffCount++;
+                                        System.out.println("[Success] Tariff added!");
+                                    }
+                                    break;
+
+                                case 4:
+                                    // --- 4. SALES REPORT ---
+                                    System.out.println("\\n--- SALES REPORT ---");
+                                    System.out.println("Total Revenue: PHP " + totalRevenue);
+                                    for (int i = 0; i < transCount; i++) {
+                                        System.out.println((i + 1) + ". " + transactions[i]);
+                                    }
+                                    break;
+
+                                case 5:
+                                    // --- 5. LOGOUT ---
+                                    isAdminLoggedIn = false;
+                                    System.out.println("[Info] Admin logged out.");
+                                    break;
+                            }
+                        }
+                    } else {
+                        // BRANCH B: CUSTOMER ROLE
+                        int custIdx = -1;
+                        for (int i = 0; i < userCount; i++) {
+                            if (usernames[i].equals(inputUser) && passwords[i].equals(inputPass)) {
+                                custIdx = i;
+                                break;
+                            }
+                        }
+                        if (custIdx != -1) {
+                            boolean isCustomerLoggedIn = true;
+                            while (isCustomerLoggedIn) {
+                                System.out.println("\\n------------------------------------");
+                                System.out.println("        CUSTOMER DASHBOARD          ");
+                                System.out.println("------------------------------------");
+                                System.out.println("1. View My Account");
+                                System.out.println("2. Buy Time / Tariff");
+                                System.out.println("3. Start / Pause My Session");
+                                System.out.println("4. Logout");
+                                System.out.print("Enter choice (1-4): ");
+                                int custChoice = sc.nextInt();
+                                sc.nextLine();
+
+                                switch (custChoice) {
+                                    case 1:
+                                        // VIEW MY ACCOUNT
+                                        System.out.println("User: " + usernames[custIdx]
+                                                + " | Credit: PHP " + credits[custIdx]
+                                                + " | Time: " + remainingMins[custIdx] + " mins"
+                                                + " | Status: " + (isPaused[custIdx] ? "PAUSED" : "ACTIVE"));
+                                        break;
+                                    case 2:
+                                        // BUY TIME / TARIFF
+                                        for (int i = 0; i < tariffCount; i++) {
+                                            System.out.println((i + 1) + ". " + tariffNames[i]
+                                                    + " - PHP " + tariffPrices[i] + " (" + tariffMinutes[i] + " mins)");
+                                        }
+                                        System.out.print("Choose tariff #: ");
+                                        int buyIdx = sc.nextInt() - 1;
+                                        sc.nextLine();
+                                        if (buyIdx < 0 || buyIdx >= tariffCount) {
+                                            System.out.println("[Error] Invalid tariff number.");
+                                        } else if (credits[custIdx] >= tariffPrices[buyIdx]) {
+                                            credits[custIdx] -= tariffPrices[buyIdx];
+                                            remainingMins[custIdx] += tariffMinutes[buyIdx];
+                                            if (transCount < MAX_RECORDS) {
+                                                transactions[transCount] = "Tariff: " + usernames[custIdx] + " bought " + tariffNames[buyIdx];
+                                                transCount++;
+                                            }
+                                            System.out.println("[Success] Bought " + tariffNames[buyIdx] + "! Time: " + remainingMins[custIdx] + " mins.");
+                                        } else {
+                                            System.out.println("[Error] Insufficient credit.");
+                                        }
+                                        break;
+                                    case 3:
+                                        // START / PAUSE MY SESSION
+                                        if (remainingMins[custIdx] <= 0) {
+                                            System.out.println("[Warning] No remaining minutes. Buy a tariff first.");
+                                        } else {
+                                            isPaused[custIdx] = !isPaused[custIdx];
+                                            System.out.println("[Success] Session is now " + (isPaused[custIdx] ? "PAUSED" : "ACTIVE") + ".");
+                                        }
+                                        break;
+                                    case 4:
+                                        isCustomerLoggedIn = false;
+                                        System.out.println("[Info] Customer logged out.");
+                                        break;
+                                }
+                            }
+                        } else {
+                            System.out.println("[Error] Invalid username or password.");
+                        }
+                    }
+                    break;
+
+                case 3:
+                    isSystemRunning = false;
+                    System.out.println("Exiting system. Goodbye!");
+                    break;
+            }
+        }
+        sc.close();
+    }
+}`;
+
+    const EXAMPLES = {
+      cafe: {
+        java: { filename: 'JavaApplication18.java', scope: 'JavaApplication18.main', code: CAFE_JAVA_CODE },
+        javascript: { filename: 'JavaApplication18.java', scope: 'JavaApplication18.main', code: CAFE_JAVA_CODE },
+        python: { filename: 'JavaApplication18.java', scope: 'JavaApplication18.main', code: CAFE_JAVA_CODE }
+      },
+      linkedlist: {
+        java: {
+          filename: 'Main.java', scope: 'Main.main',
+          code: `public class Main {
+    public static void main(String[] args) {
+        int[] values = {1, 2, 3, 4};
+        ListNode head = ListNode.fromArray(values);
+
+        ListNode previous = null;
+        ListNode current = head;
+
+        while (current != null) {
+            ListNode next = current.next;
+            current.next = previous;
+            previous = current;
+            current = next;
+        }
+
+        head = previous;
+        System.out.println("Reversed list head: " + head.val);
+    }
+}`
+        },
+        javascript: {
+          filename: 'reverseList.js', scope: 'main',
+          code: `function main(args = []) {
+    const values = [1, 2, 3, 4];
+    let head = buildList(values);
+
+    let previous = null;
+    let current = head;
+
+    while (current !== null) {
+        let next = current.next;
+        current.next = previous;
+        previous = current;
+        current = next;
+    }
+
+    head = previous;
+    console.log("Reversed list head:", head.val);
+}`
+        },
+        python: {
+          filename: 'reverse_list.py', scope: 'main',
+          code: `def main(args=[]):
+    values = [1, 2, 3, 4]
+    head = build_list(values)
+
+    previous = None
+    current = head
+
+    while current is not None:
+        next_node = current.next
+        current.next = previous
+        previous = current
+        current = next_node
+
+    head = previous
+    print("Reversed list head:", head.val)`
+        }
+      },
+      bubblesort: {
+        java: {
+          filename: 'BubbleSort.java', scope: 'BubbleSort.main',
+          code: `public class BubbleSort {
+    public static void main(String[] args) {
+        int[] arr = {5, 3, 8, 4, 2};
+        int n = arr.length;
+
+        for (int i = 0; i < n - 1; i++) {
+            for (int j = 0; j < n - i - 1; j++) {
+                if (arr[j] > arr[j + 1]) {
+                    int temp = arr[j];
+                    arr[j] = arr[j + 1];
+                    arr[j + 1] = temp;
+                }
+            }
+        }
+        System.out.println("Sorted!");
+    }
+}`
+        },
+        javascript: {
+          filename: 'bubbleSort.js', scope: 'bubbleSort',
+          code: `function bubbleSort(args = []) {
+    const arr = [5, 3, 8, 4, 2];
+    const n = arr.length;
+
+    for (let i = 0; i < n - 1; i++) {
+        for (let j = 0; j < n - i - 1; j++) {
+            if (arr[j] > arr[j + 1]) {
+                let temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+            }
+        }
+    }
+    console.log("Sorted!");
+}`
+        },
+        python: {
+          filename: 'bubble_sort.py', scope: 'bubble_sort',
+          code: `def bubble_sort(args=[]):
+    arr = [5, 3, 8, 4, 2]
+    n = len(arr)
+
+    for i in range(n - 1):
+        for j in range(n - i - 1):
+            if arr[j] > arr[j + 1]:
+                temp = arr[j]
+                arr[j] = arr[j + 1]
+                arr[j + 1] = temp
+    print("Sorted!")`
+        }
+      },
+      binarysearch: {
+        java: {
+          filename: 'BinarySearch.java', scope: 'BinarySearch.main',
+          code: `public class BinarySearch {
+    public static void main(String[] args) {
+        int[] arr = {2, 5, 8, 12, 16, 23, 38};
+        int target = 16;
+
+        int low = 0;
+        int high = arr.length - 1;
+        int found = -1;
+
+        while (low <= high) {
+            int mid = low + (high - low) / 2;
+            if (arr[mid] == target) {
+                found = mid;
+                break;
+            } else if (arr[mid] < target) {
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+        System.out.println("Found at index: " + found);
+    }
+}`
+        },
+        javascript: {
+          filename: 'binarySearch.js', scope: 'binarySearch',
+          code: `function binarySearch(args = []) {
+    const arr = [2, 5, 8, 12, 16, 23, 38];
+    const target = 16;
+
+    let low = 0;
+    let high = arr.length - 1;
+    let found = -1;
+
+    while (low <= high) {
+        let mid = Math.floor((low + high) / 2);
+        if (arr[mid] === target) {
+            found = mid;
+            break;
+        } else if (arr[mid] < target) {
+            low = mid + 1;
+        } else {
+            high = mid - 1;
+        }
+    }
+    console.log("Found at index:", found);
+}`
+        },
+        python: {
+          filename: 'binary_search.py', scope: 'binary_search',
+          code: `def binary_search(args=[]):
+    arr = [2, 5, 8, 12, 16, 23, 38]
+    target = 16
+
+    low = 0
+    high = len(arr) - 1
+    found = -1
+
+    while low <= high:
+        mid = (low + high) // 2
+        if arr[mid] == target:
+            found = mid
+            break
+        elif arr[mid] < target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    print("Found at index:", found)`
+        }
+      }
+    };
+
+    /* =========================================================================
+       2. APP STATE & HELPERS
+       ========================================================================= */
+    const state = {
+      example: 'cafe',
+      lang: 'java',
+      scenario: 's3',
+      isEditing: false,
+      explainMode: 'beginner',
+      explainCollapsed: false,
+      inspectedLine: null,
+      activeModuleId: 'all',
+      focusModuleOnly: false,
+      activeSubStepIdx: -1,
+      hoveredSubStepIdx: -1,
+      modules: [],
+      presentationMode: false,
+      slideIdx: 1,
+      quizMode: false,
+      quizCorrect: 0,
+      quizAnswered: 0,
+      answeredSteps: new Set(),
+      pinnedVars: new Set(['userCount', 'totalRevenue', 'transCount']),
+      interactiveInputs: [],
+      code: CAFE_JAVA_CODE,
+      steps: [],
+      currentStep: 0,
+      isPlaying: false,
+      playTimer: null,
+      speed: 1.0,
+      zoom: 100
+    };
+
+    const VAR_HINTS = {
+      args: 'startup inputs', userCount: 'total customers saved', tariffCount: 'total price plans',
+      transCount: 'total receipts saved', totalRevenue: 'total money earned',
+      mainChoice: 'main menu pick', adminChoice: 'admin menu pick', custChoice: 'customer menu pick',
+      custIdx: 'logged-in customer slot', buyIdx: 'selected tariff slot',
+      i: 'current slot number', j: 'compare slot number',
+      head: 'start of the list', previous: 'node right behind', current: 'node we are on now', next: 'node coming up next',
+      low: 'left edge of search', high: 'right edge of search', mid: 'middle slot checked', target: 'number to find', found: 'slot found (-1 = none)'
+    };
+
+    const WORD_GLOSSARY = [
+      { test: /\bString\[\]/, token: 'String[]', desc: 'A numbered list of text' },
+      { test: /\bdouble\[\]/, token: 'double[]', desc: 'A numbered list of decimals (money)' },
+      { test: /\bint\[\]/, token: 'int[]', desc: 'A numbered list of whole numbers' },
+      { test: /\bboolean\[\]/, token: 'boolean[]', desc: 'A list of true/false switches' },
+      { test: /\bfinal\b/, token: 'final', desc: 'Locked — cannot be changed later' },
+      { test: /sc\.nextLine\(\)/, token: 'sc.nextLine()', desc: 'Reads a full line typed on keyboard' },
+      { test: /sc\.nextInt\(\)/, token: 'sc.nextInt()', desc: 'Reads a whole number from keyboard' },
+      { test: /\.trim\(\)/, token: '.trim()', desc: 'Removes extra spaces at start/end' },
+      { test: /\.equals\(/, token: '.equals()', desc: 'Checks if two words match exactly' },
+      { test: /\+\+/, token: '++', desc: 'Adds 1 to the number' },
+      { test: /--/, token: '--', desc: 'Subtracts 1 from the number' },
+      { test: /\+=/, token: '+=', desc: 'Adds onto the existing value' },
+      { test: /-=/, token: '-=', desc: 'Subtracts from the existing value' },
+      { test: /&&/, token: '&&', desc: 'AND — both sides must be true' },
+      { test: /!(?!=)/, token: '!', desc: 'NOT — flips true to false (or false to true)' },
+      { test: /\b(null|None)\b/, token: 'null', desc: 'Empty — points to nothing' }
+    ];
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function findLine(lines, pattern, startLine = 1) {
+      for (let i = Math.max(0, startLine - 1); i < lines.length; i++) {
+        if (typeof pattern === 'string' ? lines[i].includes(pattern) : pattern.test(lines[i])) return i + 1;
+      }
+      return startLine;
+    }
+
+    function highlightLine(line, lang) {
+      const escaped = escapeHtml(line);
+      const cIdx = lang === 'python' ? escaped.indexOf('#') : escaped.indexOf('//');
+      let codePart = cIdx >= 0 ? escaped.slice(0, cIdx) : escaped;
+      const commentPart = cIdx >= 0 ? `<span class="tok-com">${escaped.slice(cIdx)}</span>` : '';
+      const strings = [];
+      codePart = codePart.replace(/(&quot;|")([^"\\]|\\.)*(&quot;|")/g, (m) => {
+        strings.push(`<span class="tok-str">${m}</span>`);
+        return `__STR_${strings.length - 1}__`;
+      });
+      codePart = codePart
+        .replace(/\b(package|import|public|class|static|void|final|new|if|else|while|for|switch|case|break|continue|default|return|true|false|null|None|function|const|let|var|def|in|is|not|elif|range|len)\b/g, '<span class="tok-kw">$1</span>')
+        .replace(/\b(String|Scanner|int|double|boolean|ListNode|System|Math)\b/g, '<span class="tok-type">$1</span>')
+        .replace(/\b(\d+(\.\d+)?)\b/g, '<span class="tok-num">$1</span>')
+        .replace(/__STR_(\d+)__/g, (_, i) => strings[Number(i)]);
+      return codePart + commentPart;
+    }
+
+    function analyzeCodeLine(rawLine, mode) {
+      const t = (rawLine || '').trim();
+      const beg = mode === 'beginner';
+      if (!t || t === '{' || t === '}') return { topic: 'Code Block', text: beg ? 'Curly braces { } group lines together so Java knows where a section starts and ends.' : 'Lexical block delimiter.', analogy: '' };
+      if (t.startsWith('//') || t.startsWith('#')) return { topic: 'Human Note', text: beg ? 'A comment written for humans — the computer completely skips it.' : 'Single-line comment.', analogy: '' };
+      if (/\[i\]\s*=\s*\w+\[i\s*\+\s*1\]/.test(t)) return { topic: 'Parallel Array Shift', text: beg ? 'Copies the next customer ([i + 1]) into slot [i] so there is no empty hole after deleting.' : 'O(n) left-shift compaction across parallel arrays.', analogy: 'Think of taking a book off a shelf and sliding all books on the right one space left.' };
+      if (/credits\[custIdx\]\s*-=/.test(t)) return { topic: 'Deducting Credit', text: beg ? 'Subtracts the tariff price from the customer’s PHP credit balance.' : 'Decrements credits[custIdx] by tariffPrices[buyIdx].', analogy: 'Think of handing cash from your wallet at the counter.' };
+      if (/isPaused\[custIdx\]\s*=\s*!isPaused/.test(t)) return { topic: 'Toggle Switch', text: beg ? 'Flips the customer’s session between PAUSED (true) and ACTIVE (false) using the ! (NOT) operator.' : 'Boolean negation toggling isPaused[custIdx].', analogy: 'Think of tapping a light switch — if it was off, it turns on!' };
+      if (/current\.next\s*=\s*previous/.test(t)) return { topic: 'Pointer Reversal', text: beg ? 'Turns the current node’s arrow around so it points backward to the previous node!' : 'In-place singly linked list pointer reversal.', analogy: 'Think of unhooking a train car from the one ahead and hooking it to the one behind.' };
+      if (/new\s+(String|double|int|boolean)\[/.test(t)) return { topic: 'Creating a List', text: beg ? 'Creates an empty numbered list (array) with 50 slots to store customer or tariff info.' : 'Heap allocation of fixed-size parallel array.', analogy: 'Think of parallel arrays like matching columns in a spreadsheet — Row [0] is the same customer across every column!' };
+      if (/while\s*\(?/.test(t)) return { topic: 'Repeating Loop', text: beg ? 'Keeps repeating this menu or algorithm step as long as the condition stays true.' : 'Condition-controlled while loop.', analogy: '' };
+      if (/for\s*\(?/.test(t)) return { topic: 'Counting Loop', text: beg ? 'Walks through the list one slot at a time (0, 1, 2...) to search, print, or shift items.' : 'Count-controlled for loop.', analogy: '' };
+      if (/switch\s*\(/.test(t)) return { topic: 'Menu Switchboard', text: beg ? 'Reads the menu number picked and jumps directly to the matching case.' : 'Multi-way switch dispatch.', analogy: '' };
+      if (/^if\s*\(?|^else\s+if|^elif/.test(t)) return { topic: 'Decision Check', text: beg ? 'Asks a yes/no question. If YES (true), it runs the block inside.' : 'Conditional branch evaluation.', analogy: '' };
+      if (/System\.out\.print|console\.log|print\(/.test(t)) return { topic: 'Screen Output', text: beg ? 'Prints text or live values to the console screen.' : 'Standard output write.', analogy: '' };
+      if (/=/.test(t)) return { topic: 'Saving a Value', text: beg ? 'Stores a new value into a variable or array slot.' : 'Variable or array assignment.', analogy: '' };
+      return { topic: 'Program Step', text: beg ? 'Runs this instruction as part of the current step.' : 'Executes statement.', analogy: '' };
+    }
+
+    /* =========================================================================
+       3. MODULE EXPLORER DEFINITIONS (9 MODULES FOR JAVAAPPLICATION18)
+       ========================================================================= */
+    function buildModulesForExample(example, code) {
+      const lines = code.split('\n');
+      const fl = (pat, s = 1) => findLine(lines, pat, s);
+
+      if (example === 'cafe') {
+        const l1 = fl('// 1. STORAGE');
+        const l2 = fl('// 2. INITIALIZED DATA', l1);
+        const l3 = fl('// 3. MAIN AUTHENTICATION MENU LOOP', l2);
+        const lLogin = fl('case 2:', l3);
+        const lTc = fl('// --- 1. TERMINAL CONTROL ---', lLogin);
+        const lCrud = fl('// --- 2. DIGITAL CREDIT CRUD ---', lTc);
+        const lTar = fl('// --- 3. PRICING AND TARIFFS CRUD ---', lCrud);
+        const lSales = fl('// --- 4. SALES REPORT ---', lTar);
+        const lCust = fl('// BRANCH B: CUSTOMER ROLE', lSales);
+        const lExit = fl('case 3:', lCust);
+
+        return [
+          { id: 'all', label: 'Live Trace (All)', startLine: 1, endLine: lines.length },
+          {
+            id: 'm1', label: '1. Storage & Arrays', title: '1. Storage & Parallel Arrays',
+            startLine: l1, endLine: l2 - 1, scenario: 's3',
+            overviewBeginner: 'Creates all the empty lists (parallel arrays) with 50 slots each to store customers, price plans, and sales receipts.',
+            overviewTech: 'Allocates fixed-size parallel arrays (MAX_RECORDS = 50) for accounts, tariffs, and transactions.',
+            analogy: 'Think of parallel arrays like columns in a spreadsheet: Row [0] across every array belongs to the exact same customer!',
+            varsUsed: ['usernames', 'passwords', 'credits', 'remainingMins', 'isPaused', 'userCount', 'totalRevenue'],
+            steps: [
+              { title: 'Customer Parallel Arrays', startLine: l1, endLine: fl('int userCount = 0;', l1), desc: 'Creates 5 matching arrays for username, password, PHP credit, remaining minutes, and paused status.' },
+              { title: 'Tariff & Sales Arrays', startLine: fl('// Pricing & Tariffs Arrays', l1), endLine: l2 - 1, desc: 'Creates 3 arrays for price promos plus a transactions log and totalRevenue counter.' }
+            ]
+          },
+          {
+            id: 'm2', label: '2. Initial Data Setup', title: '2. Initial Data Setup',
+            startLine: l2, endLine: l3 - 1, scenario: 's3',
+            overviewBeginner: 'Pre-loads 1 sample customer ("user1" with PHP 50.0 and 60 mins) and 2 default price promos so the app is ready to test right away.',
+            overviewTech: 'Seeds index 0 of customer arrays and indices 0–1 of tariff arrays.',
+            analogy: 'Think of stocking the shelves before opening the shop doors.',
+            varsUsed: ['userCount', 'tariffCount'],
+            steps: [
+              { title: 'Seed Default Customer [0]', startLine: l2, endLine: fl('userCount = 1;', l2), desc: 'Fills slot [0] with "user1", password "1234", PHP 50.0, 60 mins, paused = true.' },
+              { title: 'Seed Default Tariffs [0..1]', startLine: fl('tariffNames[0]', l2), endLine: l3 - 1, desc: 'Adds "1 Hour Regular" (PHP 20) and "3 Hours Promo" (PHP 40) and sets tariffCount = 2.' }
+            ]
+          },
+          {
+            id: 'm3', label: '3. Auth Menu & Register', title: '3. Auth Menu & Register Customer',
+            startLine: l3, endLine: lLogin - 1, scenario: 's1',
+            overviewBeginner: 'Shows the main front door menu (Register, Login, Exit), blocks invalid text inputs, and lets new customers sign up without duplicate usernames.',
+            overviewTech: 'Outer while(isSystemRunning) loop with stdin validation and Case 1 customer registration.',
+            analogy: 'Think of a front desk checking if your name is already in the binder before adding you to the next blank row.',
+            varsUsed: ['mainChoice', 'userCount', 'i'],
+            steps: [
+              { title: 'Main Menu & Input Guard', startLine: l3, endLine: fl('switch (mainChoice)', l3), desc: 'Prints options 1–3 and checks sc.hasNextInt() so typing letters won’t crash the app.' },
+              { title: 'Duplicate Check & Save New User', startLine: fl('case 1:', l3), endLine: lLogin - 1, desc: 'Loops through existing usernames, then writes the new customer into slot [userCount] and runs userCount++.' }
+            ]
+          },
+          {
+            id: 'm4', label: '4. Login & Admin Dashboard', title: '4. Login & Admin Dashboard',
+            startLine: lLogin, endLine: lTc - 1, scenario: 's1',
+            overviewBeginner: 'Reads username and password. If it matches "admin" / "admin123", opens the Admin Dashboard menu loop.',
+            overviewTech: 'Authenticates admin credentials and runs nested while(isAdminLoggedIn) dispatch loop.',
+            analogy: 'Think of a security guard checking your badge before unlocking the Manager’s Office.',
+            varsUsed: ['adminChoice'],
+            steps: [
+              { title: 'Read Credentials & Check Admin', startLine: lLogin, endLine: fl('while (isAdminLoggedIn)', lLogin), desc: 'Reads inputUser and inputPass and checks if both match admin / admin123.' },
+              { title: 'Admin Menu Loop', startLine: fl('while (isAdminLoggedIn)', lLogin), endLine: lTc - 1, desc: 'Displays the 5 admin tools and routes adminChoice into the switch statement.' }
+            ]
+          },
+          {
+            id: 'm5', label: '5. Terminal Control', title: '5. Terminal Control (PC Timer)',
+            startLine: lTc, endLine: lCrud - 1, scenario: 's2',
+            overviewBeginner: 'Finds a customer by username so the admin can Start, Pause, Extend, or Lock their computer session.',
+            overviewTech: 'Linear search for targetIndex followed by session mutation switch(tcChoice).',
+            analogy: 'Think of a cybercafe desk remote control for any customer’s PC.',
+            varsUsed: ['i', 'remainingMins', 'isPaused'],
+            steps: [
+              { title: 'Find Customer Slot', startLine: lTc, endLine: fl('Customer not found.', lTc) + 2, desc: 'Scans usernames[] to find targetIndex.' },
+              { title: 'Start, Pause, Extend, or Lock', startLine: fl('switch (tcChoice)', lTc), endLine: lCrud - 1, desc: 'Updates isPaused[targetIndex] or adds minutes to remainingMins[targetIndex].' }
+            ]
+          },
+          {
+            id: 'm6', label: '6. Digital Credit CRUD', title: '6. Digital Credit CRUD',
+            startLine: lCrud, endLine: lTar - 1, scenario: 's1',
+            overviewBeginner: 'Lets the admin list accounts, top-up PHP credit (adding to totalRevenue and transactions), or delete a customer by shifting arrays left.',
+            overviewTech: 'Read, Update (top-up + revenue/tx log), and Delete (O(n) left-shift) on customer parallel arrays.',
+            analogy: 'Deleting a customer slides every customer after them one space left like books on a shelf.',
+            varsUsed: ['credits', 'totalRevenue', 'transCount', 'userCount'],
+            steps: [
+              { title: 'Top-Up Credit & Log Sale', startLine: fl('// UPDATE (TOP-UP)', lCrud), endLine: fl('// DELETE', lCrud) - 1, desc: 'Adds topAmount to credits[topIndex] and totalRevenue, and saves a receipt.' },
+              { title: 'Delete & Shift Arrays Left', startLine: fl('// DELETE', lCrud), endLine: lTar - 1, desc: 'Overwrites the deleted slot by shifting [i+1] into [i] across all 5 arrays and running userCount--.' }
+            ]
+          },
+          {
+            id: 'm7', label: '7. Pricing & Tariffs CRUD', title: '7. Pricing & Tariffs CRUD',
+            startLine: lTar, endLine: lSales - 1, scenario: 's2',
+            overviewBeginner: 'Lets the admin add new time promos (name, PHP price, minutes) into the tariff parallel arrays.',
+            overviewTech: 'Appends new tariff records at tariffCount and increments tariffCount.',
+            analogy: 'Think of writing a new promo onto the price board behind the counter.',
+            varsUsed: ['tariffCount', 'tariffNames', 'tariffPrices', 'tariffMinutes'],
+            steps: [
+              { title: 'Add New Tariff Promo', startLine: lTar, endLine: lSales - 1, desc: 'Reads name, price, and minutes, saves them at [tariffCount], and increases tariffCount.' }
+            ]
+          },
+          {
+            id: 'm8', label: '8. Customer Dashboard', title: '8. Customer Dashboard (Branch B)',
+            startLine: lCust, endLine: lExit - 1, scenario: 's3',
+            overviewBeginner: 'Authenticates regular customers (like user1 / 1234) and opens their personal dashboard to check balance, buy a promo tariff, or start/pause their own PC!',
+            overviewTech: 'Branch B customer login scan + while(isCustomerLoggedIn) menu: View, Buy Tariff (credit deduction + time add + tx log), Toggle Session, Logout.',
+            analogy: 'Think of logging into your own gaming cafe account at a PC to check your wallet and buy 3 hours of playtime.',
+            varsUsed: ['custIdx', 'custChoice', 'buyIdx', 'credits', 'remainingMins', 'isPaused', 'transCount'],
+            steps: [
+              { title: 'Verify Customer Username & Password', startLine: lCust, endLine: fl('while (isCustomerLoggedIn)', lCust), desc: 'Searches usernames[] and passwords[] for a match and saves their slot in custIdx.' },
+              { title: 'View Account & Buy Time Tariff', startLine: fl('// VIEW MY ACCOUNT', lCust), endLine: fl('// START / PAUSE MY SESSION', lCust) - 1, desc: 'Checks if credits[custIdx] >= tariffPrices[buyIdx], deducts money, adds minutes, and records a transaction.' },
+              { title: 'Start / Pause Session & Logout', startLine: fl('// START / PAUSE MY SESSION', lCust), endLine: lExit - 1, desc: 'Flips isPaused[custIdx] between PAUSED and ACTIVE using !isPaused[custIdx], or logs out.' }
+            ]
+          },
+          {
+            id: 'm9', label: '9. Sales Report & Exit', title: '9. Sales Report, Logout & Exit',
+            startLine: lSales, endLine: lines.length, scenario: 's1',
+            overviewBeginner: 'Prints total revenue and all transaction receipts, logs the admin out, or cleanly exits the program and closes the Scanner.',
+            overviewTech: 'Admin Case 4–5 (Sales Report & Logout) and Main Case 3 (Exit & sc.close()).',
+            analogy: 'Think of printing the end-of-day register receipt and turning off the lights.',
+            varsUsed: ['totalRevenue', 'transCount'],
+            steps: [
+              { title: 'Sales Report & Admin Logout', startLine: lSales, endLine: lCust - 1, desc: 'Displays totalRevenue and loops through transactions[0..transCount-1].' },
+              { title: 'Exit System & Close Scanner', startLine: lExit, endLine: lines.length, desc: 'Sets isSystemRunning = false and closes the keyboard Scanner.' }
+            ]
+          }
+        ];
+      }
+
+      if (example === 'linkedlist') {
+        const lSetup = fl(/values\s*=/), lPtrs = fl(/previous\s*=/), lLoop = fl(/while\s*\(?current/), lHead = fl(/head\s*=\s*previous/);
+        return [
+          { id: 'all', label: 'Live Trace (All)', startLine: 1, endLine: lines.length },
+          { id: 'll1', label: '1. Setup List', title: '1. Build the Linked List', startLine: lSetup, endLine: lSetup + 1, overviewBeginner: 'Creates nodes 1 → 2 → 3 → 4 and points head at the first node.', analogy: 'Think of 4 train cars hooked together.', varsUsed: ['head'], steps: [{ title: 'Create Values & Nodes', startLine: lSetup, endLine: lSetup + 1, desc: 'Builds the linked list in memory.' }] },
+          { id: 'll2', label: '2. Init Pointers', title: '2. Initialize Helper Pointers', startLine: lPtrs, endLine: lPtrs + 1, overviewBeginner: 'Sets previous = null and current = head.', analogy: 'Two fingers marking your spot on the chain.', varsUsed: ['previous', 'current'], steps: [{ title: 'Set previous & current', startLine: lPtrs, endLine: lPtrs + 1, desc: 'Prepares pointers before the loop.' }] },
+          { id: 'll3', label: '3. Reversal Loop', title: '3. Flip Every Arrow', startLine: lLoop, endLine: lHead - 1, overviewBeginner: 'Saves next, flips current.next backward to previous, then slides both pointers forward.', analogy: 'Unhook each car from ahead and hook it to the one behind.', varsUsed: ['previous', 'current', 'next'], steps: [{ title: 'Flip Arrow & Advance', startLine: lLoop, endLine: lHead - 1, desc: 'Reverses each link one by one.' }] },
+          { id: 'll4', label: '4. Update Head', title: '4. Set New Head', startLine: lHead, endLine: lHead + 1, overviewBeginner: 'Points head to previous — the old tail is now the new front!', analogy: 'The caboose becomes the engine!', varsUsed: ['head', 'previous'], steps: [{ title: 'Assign New Head', startLine: lHead, endLine: lHead + 1, desc: 'Completes the reversal.' }] }
+        ];
+      }
+      return [{ id: 'all', label: 'Live Trace (All)', startLine: 1, endLine: lines.length }];
+    }
+
+    /* =========================================================================
+       4. TRACE GENERATORS (WITH BREADCRUMBS, DIFFS, QUIZZES & INTERACTIVE ENGINE)
+       ========================================================================= */
+    function generateCafeTrace(code, scenario, interactiveQueue = []) {
+      const lines = code.split('\n');
+      const steps = [];
+
+      const matchStr = (rx, fb) => { const m = code.match(rx); return m ? m[1] : fb; };
+      const matchNum = (rx, fb) => { const m = code.match(rx); return m ? Number(m[1]) : fb; };
+      const matchBool = (rx, fb) => { const m = code.match(rx); return m ? m[1] === 'true' : fb; };
+
+      const u0 = matchStr(/usernames\[0\]\s*=\s*"([^"]+)"/, 'user1');
+      const p0 = matchStr(/passwords\[0\]\s*=\s*"([^"]+)"/, '1234');
+      const c0 = matchNum(/credits\[0\]\s*=\s*([0-9.]+)/, 50.0);
+      const m0 = matchNum(/remainingMins\[0\]\s*=\s*(\d+)/, 60);
+      const z0 = matchBool(/isPaused\[0\]\s*=\s*(true|false)/, true);
+      const tn0 = matchStr(/tariffNames\[0\]\s*=\s*"([^"]+)"/, '1 Hour Regular');
+      const tp0 = matchNum(/tariffPrices\[0\]\s*=\s*([0-9.]+)/, 20.0);
+      const tm0 = matchNum(/tariffMinutes\[0\]\s*=\s*(\d+)/, 60);
+      const tn1 = matchStr(/tariffNames\[1\]\s*=\s*"([^"]+)"/, '3 Hours Promo');
+      const tp1 = matchNum(/tariffPrices\[1\]\s*=\s*([0-9.]+)/, 40.0);
+      const tm1 = matchNum(/tariffMinutes\[1\]\s*=\s*(\d+)/, 180);
+
+      let inputs = [];
+      if (scenario === 's1') inputs = ['1', 'alex', 'pass', '2', 'admin', 'admin123', '2', '3', 'alex', '100', '2', '4', u0, '4', '5', '3'];
+      else if (scenario === 's2') inputs = ['2', 'admin', 'admin123', '1', u0, '1', '1', u0, '3', '30', '3', '2', 'VIP 5 Hours', '60', '300', '5', '3'];
+      else if (scenario === 's3') inputs = ['2', u0, p0, '1', '2', '2', '3', '4', '3'];
+      else inputs = [...interactiveQueue];
+
+      let inPtr = 0;
+      let waitingPrompt = null;
+      const nextInput = (promptType, quickReplies) => {
+        if (inPtr < inputs.length) return inputs[inPtr++];
+        waitingPrompt = { promptType, quickReplies };
+        return null;
+      };
+
+      const mem = {
+        usernames: [], passwords: [], credits: [], remainingMins: [], isPaused: [], userCount: 0,
+        tariffNames: [], tariffPrices: [], tariffMinutes: [], tariffCount: 0,
+        transactions: [], transCount: 0, totalRevenue: 0.0
+      };
+      const consoleLogs = [];
+      let prevVars = {};
+      const log = (text, kind = 'out') => consoleLogs.push({ text, kind });
+
+      function record(line, caption, extraVars = {}, opts = {}) {
+        const vars = {
+          args: '[]', userCount: mem.userCount, tariffCount: mem.tariffCount,
+          transCount: mem.transCount, totalRevenue: `PHP ${mem.totalRevenue.toFixed(1)}`,
+          ...extraVars
+        };
+        const changed = [];
+        const diffs = [...(opts.diffs || [])];
+        for (const k of Object.keys(vars)) {
+          if (prevVars[k] !== undefined && prevVars[k] !== vars[k]) {
+            changed.push(k);
+            if (!diffs.some(d => d.label === k)) diffs.push({ label: k, oldVal: prevVars[k], newVal: vars[k] });
+          }
+        }
+        prevVars = { ...vars };
+        steps.push({
+          type: 'cafe', line, caption, vars, changed, diffs,
+          breadcrumbs: opts.breadcrumbs || ['Main'],
+          quiz: opts.quiz || null,
+          mem: JSON.parse(JSON.stringify(mem)),
+          consoleLogs: consoleLogs.slice(-18),
+          activeUserCol: opts.activeUserCol ?? -1,
+          shiftFromCol: opts.shiftFromCol ?? -1,
+          shiftMsg: opts.shiftMsg || '',
+          userPointers: opts.userPointers || {},
+          tariffPointers: opts.tariffPointers || {},
+          waitingPrompt: null
+        });
+      }
+
+      // Setup
+      record(findLine(lines, 'String[] usernames = new String[MAX_RECORDS]'), 'Allocate parallel arrays (MAX_RECORDS = 50)', {}, { breadcrumbs: ['Setup', 'Allocate Arrays'] });
+
+      mem.usernames.push(u0); mem.passwords.push(p0); mem.credits.push(c0); mem.remainingMins.push(m0); mem.isPaused.push(z0); mem.userCount = 1;
+      record(findLine(lines, 'userCount = 1;'), `Seed default customer "${u0}" at index [0]`, {}, {
+        breadcrumbs: ['Setup', 'Initial Data'], activeUserCol: 0, userPointers: { userCount: 1 },
+        diffs: [{ label: 'usernames[0]', oldVal: 'null', newVal: `"${u0}"` }]
+      });
+
+      mem.tariffNames.push(tn0, tn1); mem.tariffPrices.push(tp0, tp1); mem.tariffMinutes.push(tm0, tm1); mem.tariffCount = 2;
+      record(findLine(lines, 'tariffCount = 2;'), 'Seed 2 default pricing tariffs', {}, {
+        breadcrumbs: ['Setup', 'Initial Data'], userPointers: { userCount: 1 }, tariffPointers: { tariffCount: 2 }
+      });
+
+      let isSystemRunning = true, guard = 0;
+      const lMainChoice = findLine(lines, 'int mainChoice = sc.nextInt()');
+
+      while (isSystemRunning && guard < 30 && !waitingPrompt) {
+        guard++;
+        log('=== AUTHENTICATION MENU: 1.Register | 2.Login | 3.Exit ===');
+        const rawMain = nextInput('Auth Menu Choice (1-3)', [
+          { label: '1 (Register)', val: '1' }, { label: '2 (Login)', val: '2' }, { label: '3 (Exit)', val: '3' }
+        ]);
+        if (rawMain === null) break;
+        const mainChoice = parseInt(rawMain, 10);
+        log(`> ${rawMain}`, 'input');
+        record(lMainChoice, `Selected mainChoice = ${mainChoice}`, { mainChoice }, { breadcrumbs: ['Auth Menu'] });
+
+        if (mainChoice === 1) {
+          const regUser = nextInput('New Username', [{ label: 'alex', val: 'alex' }, { label: 'maria', val: 'maria' }]);
+          if (regUser === null) break;
+          log(`Enter new username: > ${regUser}`, 'input');
+          const regPass = nextInput('New Password', [{ label: 'pass', val: 'pass' }, { label: '9999', val: '9999' }]);
+          if (regPass === null) break;
+          log(`Enter new password: > ${regPass}`, 'input');
+
+          const idx = mem.userCount;
+          mem.usernames.push(regUser); mem.passwords.push(regPass); mem.credits.push(0.0); mem.remainingMins.push(0); mem.isPaused.push(true); mem.userCount++;
+          log(`[Success] Customer '${regUser}' registered!`, 'success');
+          record(findLine(lines, 'usernames[userCount] = regUsername;'), `Store "${regUser}" at [${idx}] & increment userCount → ${mem.userCount}`, { mainChoice }, {
+            breadcrumbs: ['Auth Menu', 'Register Customer'], activeUserCol: idx, userPointers: { userCount: mem.userCount },
+            diffs: [{ label: `usernames[${idx}]`, oldVal: 'null', newVal: `"${regUser}"` }],
+            quiz: {
+              q: `We just saved "${regUser}" into slot [${idx}]. What happens to userCount next?`,
+              options: [`It stays ${idx}`, `It increases from ${idx} to ${idx + 1}`, `It resets to 0`],
+              answer: 1,
+              explain: `userCount++ adds 1 so the next new customer will be saved in slot [${idx + 1}] without overwriting "${regUser}".`
+            }
+          });
+        } else if (mainChoice === 2) {
+          const inUser = nextInput('Login Username', [{ label: 'admin', val: 'admin' }, { label: u0, val: u0 }]);
+          if (inUser === null) break;
+          const inPass = nextInput('Login Password', [{ label: 'admin123', val: 'admin123' }, { label: p0, val: p0 }]);
+          if (inPass === null) break;
+          log(`Login: > ${inUser} / ****`, 'input');
+          record(findLine(lines, 'if (inputUser.equals("admin")'), `Check role for "${inUser}"`, { mainChoice }, { breadcrumbs: ['Auth Menu', 'Login'] });
+
+          if (inUser === 'admin' && inPass === 'admin123') {
+            let isAdmin = true;
+            while (isAdmin && guard < 45 && !waitingPrompt) {
+              guard++;
+              log('--- ADMIN DASHBOARD: 1.Terminal | 2.Credit CRUD | 3.Tariffs | 4.Sales | 5.Logout ---');
+              const rawAdmin = nextInput('Admin Choice (1-5)', [
+                { label: '1 (Terminal)', val: '1' }, { label: '2 (Credit CRUD)', val: '2' },
+                { label: '3 (Tariffs)', val: '3' }, { label: '4 (Sales)', val: '4' }, { label: '5 (Logout)', val: '5' }
+              ]);
+              if (rawAdmin === null) break;
+              const adminChoice = parseInt(rawAdmin, 10);
+              log(`> ${rawAdmin}`, 'input');
+              record(findLine(lines, 'int adminChoice = sc.nextInt()'), `Admin picked option ${adminChoice}`, { adminChoice }, { breadcrumbs: ['Auth Menu', 'Login', 'Admin Dashboard'] });
+
+              if (adminChoice === 1) {
+                const targetUser = nextInput('Customer Username', mem.usernames.map(u => ({ label: u, val: u })));
+                if (targetUser === null) break;
+                const tIdx = mem.usernames.indexOf(targetUser);
+                if (tIdx === -1) { log('[Error] Customer not found.', 'error'); continue; }
+                const tcRaw = nextInput('Terminal Option (1-4)', [{ label: '1 (Start)', val: '1' }, { label: '2 (Pause)', val: '2' }, { label: '3 (Extend)', val: '3' }, { label: '4 (Lock)', val: '4' }]);
+                if (tcRaw === null) break;
+                const tcChoice = parseInt(tcRaw, 10);
+                log(`Terminal [${targetUser}] > ${tcChoice}`, 'input');
+                if (tcChoice === 1) {
+                  const oldP = mem.isPaused[tIdx]; mem.isPaused[tIdx] = false;
+                  log(`[Success] Time started for ${targetUser}.`, 'success');
+                  record(findLine(lines, 'isPaused[targetIndex] = false;'), `Start PC for ${targetUser}`, { adminChoice }, {
+                    breadcrumbs: ['Admin Dashboard', 'Terminal Control', 'Start Time'], activeUserCol: tIdx,
+                    diffs: [{ label: `isPaused[${tIdx}]`, oldVal: String(oldP), newVal: 'false' }]
+                  });
+                } else if (tcChoice === 3) {
+                  const addRaw = nextInput('Minutes to add', [{ label: '30', val: '30' }, { label: '60', val: '60' }]);
+                  if (addRaw === null) break;
+                  const addMins = parseInt(addRaw, 10) || 30;
+                  const oldM = mem.remainingMins[tIdx]; mem.remainingMins[tIdx] += addMins;
+                  log(`[Success] Extended! New time: ${mem.remainingMins[tIdx]} mins.`, 'success');
+                  record(findLine(lines, 'remainingMins[targetIndex] += addMins;'), `Extend ${targetUser} by +${addMins} mins`, { adminChoice }, {
+                    breadcrumbs: ['Admin Dashboard', 'Terminal Control', 'Extend Time'], activeUserCol: tIdx,
+                    diffs: [{ label: `remainingMins[${tIdx}]`, oldVal: `${oldM}`, newVal: `${mem.remainingMins[tIdx]}` }]
+                  });
+                }
+              } else if (adminChoice === 2) {
+                const crudRaw = nextInput('Credit CRUD (2.Read 3.Top-Up 4.Delete)', [{ label: '2 (Read)', val: '2' }, { label: '3 (Top-Up)', val: '3' }, { label: '4 (Delete)', val: '4' }]);
+                if (crudRaw === null) break;
+                const crudChoice = parseInt(crudRaw, 10);
+                if (crudChoice === 3) {
+                  const topUser = nextInput('Username to Top-Up', mem.usernames.map(u => ({ label: u, val: u })));
+                  if (topUser === null) break;
+                  const topIdx = mem.usernames.indexOf(topUser);
+                  if (topIdx === -1) { log('[Error] Customer not found.', 'error'); continue; }
+                  const amtRaw = nextInput('Top-Up Amount (PHP)', [{ label: '50', val: '50' }, { label: '100', val: '100' }]);
+                  if (amtRaw === null) break;
+                  const amt = parseFloat(amtRaw) || 50;
+                  const oldC = mem.credits[topIdx];
+                  mem.credits[topIdx] += amt; mem.totalRevenue += amt;
+                  mem.transactions.push(`Top-Up: ${topUser} (+PHP ${amt.toFixed(1)})`); mem.transCount++;
+                  log(`[Success] Top-up complete! New balance: PHP ${mem.credits[topIdx]}`, 'success');
+                  record(findLine(lines, 'credits[topIndex] += topAmount;'), `Top-up ${topUser} by +PHP ${amt}`, { adminChoice }, {
+                    breadcrumbs: ['Admin Dashboard', 'Digital Credit CRUD', 'Top-Up'], activeUserCol: topIdx,
+                    diffs: [{ label: `credits[${topIdx}]`, oldVal: oldC.toFixed(1), newVal: mem.credits[topIdx].toFixed(1) }]
+                  });
+                } else if (crudChoice === 4) {
+                  const delUser = nextInput('Username to Delete', mem.usernames.map(u => ({ label: u, val: u })));
+                  if (delUser === null) break;
+                  const delIdx = mem.usernames.indexOf(delUser);
+                  if (delIdx === -1) { log('[Error] Customer not found.', 'error'); continue; }
+                  const shiftLine = findLine(lines, 'usernames[i] = usernames[i + 1];');
+                  for (let i = delIdx; i < mem.userCount - 1; i++) {
+                    record(shiftLine, `Shift parallel arrays left: [${i + 1}] → [${i}]`, { adminChoice, i }, {
+                      breadcrumbs: ['Admin Dashboard', 'Digital Credit CRUD', 'Delete (Array Shift)'],
+                      activeUserCol: i, shiftFromCol: i + 1,
+                      shiftMsg: `SHIFT LEFT: [${i}] ← [${i + 1}] ("${mem.usernames[i + 1]}")`,
+                      userPointers: { i, userCount: mem.userCount },
+                      quiz: i === delIdx ? {
+                        q: `We are deleting "${delUser}" at slot [${delIdx}]. Why does the loop copy [${delIdx + 1}] into [${delIdx}]?`,
+                        options: ['To close the empty gap so all parallel arrays stay aligned', 'To duplicate the customer', 'To sort the array alphabetically'],
+                        answer: 0,
+                        explain: 'Fixed arrays cannot remove a middle slot directly, so we shift later elements left and decrement userCount.'
+                      } : null
+                    });
+                    mem.usernames[i] = mem.usernames[i + 1]; mem.passwords[i] = mem.passwords[i + 1];
+                    mem.credits[i] = mem.credits[i + 1]; mem.remainingMins[i] = mem.remainingMins[i + 1]; mem.isPaused[i] = mem.isPaused[i + 1];
+                  }
+                  mem.usernames.pop(); mem.passwords.pop(); mem.credits.pop(); mem.remainingMins.pop(); mem.isPaused.pop(); mem.userCount--;
+                  log(`[Success] Customer '${delUser}' deleted.`, 'success');
+                  record(findLine(lines, 'userCount--;', shiftLine), `Deleted "${delUser}", userCount → ${mem.userCount}`, { adminChoice }, {
+                    breadcrumbs: ['Admin Dashboard', 'Digital Credit CRUD', 'Delete Complete'], userPointers: { userCount: mem.userCount }
+                  });
+                }
+              } else if (adminChoice === 3) {
+                const tRaw = nextInput('Tariffs (2.Add)', [{ label: '2 (Add Tariff)', val: '2' }]);
+                if (tRaw === null) break;
+                if (parseInt(tRaw, 10) === 2) {
+                  const tName = nextInput('Tariff Name', [{ label: 'VIP 5 Hours', val: 'VIP 5 Hours' }]);
+                  if (tName === null) break;
+                  const tPrice = parseFloat(nextInput('Price (PHP)', [{ label: '60', val: '60' }]) || '60');
+                  const tMins = parseInt(nextInput('Minutes', [{ label: '300', val: '300' }]) || '300', 10);
+                  mem.tariffNames.push(tName); mem.tariffPrices.push(tPrice); mem.tariffMinutes.push(tMins); mem.tariffCount++;
+                  log(`[Success] Tariff "${tName}" added!`, 'success');
+                  record(findLine(lines, 'tariffNames[tariffCount] = tName;'), `Added tariff "${tName}" at [${mem.tariffCount - 1}]`, { adminChoice }, {
+                    breadcrumbs: ['Admin Dashboard', 'Pricing & Tariffs', 'Add'], tariffPointers: { tariffCount: mem.tariffCount }
+                  });
+                }
+              } else if (adminChoice === 4) {
+                log(`--- SALES REPORT | Total Revenue: PHP ${mem.totalRevenue.toFixed(1)} ---`, 'success');
+                mem.transactions.forEach((t, idx) => log(`${idx + 1}. ${t}`));
+                record(findLine(lines, '--- SALES REPORT ---'), `Printed Sales Report (${mem.transCount} receipts)`, { adminChoice }, { breadcrumbs: ['Admin Dashboard', 'Sales Report'] });
+              } else if (adminChoice === 5) {
+                isAdmin = false;
+                log('[Info] Admin logged out.');
+                record(findLine(lines, 'isAdminLoggedIn = false;'), 'Admin logged out', { adminChoice }, { breadcrumbs: ['Auth Menu'] });
+              }
+            }
+          } else {
+            // BRANCH B: CUSTOMER ROLE
+            let custIdx = -1;
+            for (let i = 0; i < mem.userCount; i++) {
+              if (mem.usernames[i] === inUser && mem.passwords[i] === inPass) { custIdx = i; break; }
+            }
+            if (custIdx !== -1) {
+              let isCust = true;
+              record(findLine(lines, 'boolean isCustomerLoggedIn = true;'), `Customer "${inUser}" logged in at slot [${custIdx}]`, { custIdx }, {
+                breadcrumbs: ['Auth Menu', 'Login', 'Customer Dashboard'], activeUserCol: custIdx, userPointers: { custIdx }
+              });
+              while (isCust && guard < 45 && !waitingPrompt) {
+                guard++;
+                log('--- CUSTOMER DASHBOARD: 1.View Account | 2.Buy Tariff | 3.Start/Pause | 4.Logout ---');
+                const cRaw = nextInput('Customer Choice (1-4)', [
+                  { label: '1 (View Account)', val: '1' }, { label: '2 (Buy Tariff)', val: '2' },
+                  { label: '3 (Start/Pause)', val: '3' }, { label: '4 (Logout)', val: '4' }
+                ]);
+                if (cRaw === null) break;
+                const custChoice = parseInt(cRaw, 10);
+                log(`> ${cRaw}`, 'input');
+
+                if (custChoice === 1) {
+                  log(`User: ${mem.usernames[custIdx]} | Credit: PHP ${mem.credits[custIdx]} | Time: ${mem.remainingMins[custIdx]} mins | ${mem.isPaused[custIdx] ? 'PAUSED' : 'ACTIVE'}`, 'success');
+                  record(findLine(lines, '// VIEW MY ACCOUNT') + 1, `Displayed account details for "${mem.usernames[custIdx]}"`, { custIdx, custChoice }, {
+                    breadcrumbs: ['Customer Dashboard', 'View Account'], activeUserCol: custIdx, userPointers: { custIdx }
+                  });
+                } else if (custChoice === 2) {
+                  const buyRaw = nextInput('Choose Tariff #', mem.tariffNames.map((n, idx) => ({ label: `${idx + 1} (${n})`, val: String(idx + 1) })));
+                  if (buyRaw === null) break;
+                  const buyIdx = parseInt(buyRaw, 10) - 1;
+                  log(`Choose tariff #: > ${buyRaw}`, 'input');
+                  if (buyIdx >= 0 && buyIdx < mem.tariffCount && mem.credits[custIdx] >= mem.tariffPrices[buyIdx]) {
+                    const oldC = mem.credits[custIdx], oldM = mem.remainingMins[custIdx];
+                    const price = mem.tariffPrices[buyIdx], mins = mem.tariffMinutes[buyIdx];
+                    mem.credits[custIdx] -= price;
+                    mem.remainingMins[custIdx] += mins;
+                    mem.transactions.push(`Tariff: ${mem.usernames[custIdx]} bought ${mem.tariffNames[buyIdx]}`);
+                    mem.transCount++;
+                    log(`[Success] Bought ${mem.tariffNames[buyIdx]}! Time: ${mem.remainingMins[custIdx]} mins.`, 'success');
+                    record(findLine(lines, 'credits[custIdx] -= tariffPrices[buyIdx];'), `Bought "${mem.tariffNames[buyIdx]}" (-PHP ${price}, +${mins} mins)`, { custIdx, custChoice, buyIdx }, {
+                      breadcrumbs: ['Customer Dashboard', 'Buy Tariff'], activeUserCol: custIdx, userPointers: { custIdx },
+                      diffs: [
+                        { label: `credits[${custIdx}]`, oldVal: oldC.toFixed(1), newVal: mem.credits[custIdx].toFixed(1) },
+                        { label: `remainingMins[${custIdx}]`, oldVal: `${oldM}`, newVal: `${mem.remainingMins[custIdx]}` }
+                      ],
+                      quiz: {
+                        q: `${mem.usernames[custIdx]} had PHP ${oldC.toFixed(1)} and buys "${mem.tariffNames[buyIdx]}" (PHP ${price}, ${mins} mins). What is their new credit & time?`,
+                        options: [
+                          `PHP ${(oldC - price).toFixed(1)} and ${oldM + mins} mins`,
+                          `PHP ${(oldC + price).toFixed(1)} and ${oldM} mins`,
+                          `PHP ${oldC.toFixed(1)} and ${mins} mins`
+                        ],
+                        answer: 0,
+                        explain: `credits[custIdx] -= tariffPrices[buyIdx] subtracts PHP ${price}, and remainingMins[custIdx] += tariffMinutes[buyIdx] adds ${mins} minutes!`
+                      }
+                    });
+                  } else {
+                    log('[Error] Insufficient credit or invalid tariff.', 'error');
+                  }
+                } else if (custChoice === 3) {
+                  const oldP = mem.isPaused[custIdx];
+                  mem.isPaused[custIdx] = !mem.isPaused[custIdx];
+                  log(`[Success] Session is now ${mem.isPaused[custIdx] ? 'PAUSED' : 'ACTIVE'}.`, 'success');
+                  record(findLine(lines, 'isPaused[custIdx] = !isPaused[custIdx];'), `Toggled session → ${mem.isPaused[custIdx] ? 'PAUSED' : 'ACTIVE'}`, { custIdx, custChoice }, {
+                    breadcrumbs: ['Customer Dashboard', 'Start / Pause Session'], activeUserCol: custIdx, userPointers: { custIdx },
+                    diffs: [{ label: `isPaused[${custIdx}]`, oldVal: String(oldP), newVal: String(mem.isPaused[custIdx]) }]
+                  });
+                } else if (custChoice === 4) {
+                  isCust = false;
+                  log('[Info] Customer logged out.');
+                  record(findLine(lines, 'isCustomerLoggedIn = false;'), 'Customer logged out', { custIdx, custChoice }, { breadcrumbs: ['Auth Menu'] });
+                }
+              }
+            } else {
+              log('[Error] Invalid username or password.', 'error');
+              record(findLine(lines, 'Invalid username or password'), 'Login failed — no matching account', { mainChoice }, { breadcrumbs: ['Auth Menu', 'Login Failed'] });
+            }
+          }
+        } else if (mainChoice === 3) {
+          isSystemRunning = false;
+          log('Exiting system. Goodbye!', 'success');
+          record(findLine(lines, 'isSystemRunning = false;'), 'Exit system loop', { mainChoice }, { breadcrumbs: ['System Exit'] });
+        }
+      }
+
+      if (steps.length && waitingPrompt) steps[steps.length - 1].waitingPrompt = waitingPrompt;
+      return steps;
+    }
+
+    function generateLinkedListTrace(code) {
+      const lines = code.split('\n');
+      const m = code.match(/[\{\[]\s*([0-9,\s-]+)\s*[\}\]]/);
+      let vals = m ? m[1].split(',').map(s => Number(s.trim())).filter(n => !Number.isNaN(n)) : [1, 2, 3, 4];
+      if (!vals.length) vals = [1, 2, 3, 4];
+      vals = vals.slice(0, 7);
+      const n = vals.length, steps = [];
+      let edges = vals.map((_, i) => (i < n - 1 ? i + 1 : n));
+      let head = 0, previous = -1, current = null, next = null, prevVars = {};
+      const ptrStr = (idx) => idx === null ? 'undefined' : (idx === -1 || idx === n) ? 'null' : `Node(${vals[idx]})`;
+
+      function record(line, caption, breadcrumbs, quiz = null) {
+        const vars = { args: '[]', head: ptrStr(head), previous: ptrStr(previous), current: ptrStr(current) };
+        if (next !== null) vars.next = ptrStr(next);
+        const changed = [], diffs = [];
+        for (const k of Object.keys(vars)) {
+          if (prevVars[k] !== undefined && prevVars[k] !== vars[k]) {
+            changed.push(k); diffs.push({ label: k, oldVal: prevVars[k], newVal: vars[k] });
+          }
+        }
+        prevVars = { ...vars };
+        steps.push({ type: 'linkedlist', line, caption, vars, changed, diffs, breadcrumbs, quiz, vals: [...vals], edges: [...edges], pointers: { head, previous, current, next } });
+      }
+
+      record(findLine(lines, /values\s*=/), `Build linked list [${vals.join(' → ')}]`, ['Setup Nodes']);
+      record(findLine(lines, /previous\s*=/), 'Initialize previous = null', ['Init Pointers']);
+      current = head;
+      record(findLine(lines, /current\s*=\s*head/), 'Initialize current = head', ['Init Pointers']);
+
+      const lW = findLine(lines, /while\s*\(?current/), lN = findLine(lines, /next(_node)?\s*=\s*current\.next/);
+      const lR = findLine(lines, /current\.next\s*=\s*previous/), lP = findLine(lines, /previous\s*=\s*current/), lC = findLine(lines, /current\s*=\s*next/);
+      let firstFlip = true;
+      while (current !== n && current !== -1) {
+        record(lW, `current is Node(${vals[current]}) != null`, ['While Loop']);
+        next = edges[current];
+        record(lN, `Save next = ${ptrStr(next)}`, ['While Loop', 'Save Next']);
+        edges[current] = previous;
+        record(lR, `Flip Node(${vals[current]}).next → ${ptrStr(previous)}`, ['While Loop', 'Flip Pointer'], firstFlip ? {
+          q: `Why did we save "next = current.next" BEFORE running "current.next = previous"?`,
+          options: ['So we don’t lose the rest of the list when we flip the arrow', 'Because Java requires 4 pointers', 'To delete the first node'],
+          answer: 0,
+          explain: 'Once current.next points backward, the forward link is gone — saving it in "next" lets us keep walking forward!'
+        } : null);
+        firstFlip = false;
+        previous = current;
+        record(lP, `Move previous → Node(${vals[previous]})`, ['While Loop', 'Advance']);
+        current = next;
+        record(lC, `Move current → ${ptrStr(current)}`, ['While Loop', 'Advance']);
+      }
+      head = previous; next = null;
+      record(findLine(lines, /head\s*=\s*previous/), `Update head = Node(${vals[head]}) — Reversed!`, ['Complete']);
+      return steps;
+    }
+
+    function generateBubbleSortTrace(code) {
+      const lines = code.split('\n');
+      const m = code.match(/[\{\[]\s*([0-9,\s-]+)\s*[\}\]]/);
+      let arr = m ? m[1].split(',').map(s => Number(s.trim())).filter(n => !Number.isNaN(n)) : [5, 3, 8, 4, 2];
+      if (arr.length < 2) arr = [5, 3, 8, 4, 2];
+      arr = arr.slice(0, 8);
+      const n = arr.length, steps = [];
+      let prevVars = {}, askedSwap = false;
+
+      function record(line, caption, varsObj, active = [], sortedFrom = n, swapPair = null, quiz = null) {
+        const vars = { args: '[]', n, ...varsObj };
+        const changed = [], diffs = [];
+        for (const k of Object.keys(vars)) {
+          if (prevVars[k] !== undefined && prevVars[k] !== vars[k]) {
+            changed.push(k); diffs.push({ label: k, oldVal: prevVars[k], newVal: vars[k] });
+          }
+        }
+        prevVars = { ...vars };
+        steps.push({ type: 'array', line, caption, vars, changed, diffs, breadcrumbs: ['Bubble Sort', swapPair ? 'Swap Pair' : 'Compare'], quiz, arr: [...arr], active, sortedFrom, swapPair, pointers: varsObj });
+      }
+
+      record(findLine(lines, /arr\s*=/), `Initialize array [${arr.join(', ')}]`, {});
+      const lCmp = findLine(lines, /arr\[j\]\s*>\s*arr\[j\s*\+\s*1\]/), lSwap = findLine(lines, /arr\[j\]\s*=\s*arr\[j\s*\+\s*1\]/);
+      for (let i = 0; i < n - 1; i++) {
+        for (let j = 0; j < n - i - 1; j++) {
+          record(lCmp, `Compare arr[${j}] (${arr[j]}) > arr[${j + 1}] (${arr[j + 1]})`, { i, j }, [j, j + 1], n - i);
+          if (arr[j] > arr[j + 1]) {
+            const a = arr[j], b = arr[j + 1];
+            arr[j] = b; arr[j + 1] = a;
+            record(lSwap, `Swap ${a} and ${b}`, { i, j }, [j, j + 1], n - i, [j, j + 1], !askedSwap ? {
+              q: `${a} is greater than ${b}. What happens when we swap them?`,
+              options: [`${b} moves to [${j}] and ${a} moves to [${j + 1}]`, `Both become ${a}`, `Nothing changes`],
+              answer: 0,
+              explain: 'Bubble Sort bubbles larger numbers toward the right by swapping adjacent out-of-order pairs.'
+            } : null);
+            askedSwap = true;
+          }
+        }
+      }
+      record(findLine(lines, /Sorted!/), `Array sorted: [${arr.join(', ')}]`, {}, [], 0);
+      return steps;
+    }
+
+    function generateBinarySearchTrace(code) {
+      const lines = code.split('\n');
+      const m = code.match(/[\{\[]\s*([0-9,\s-]+)\s*[\}\]]/);
+      let arr = m ? m[1].split(',').map(s => Number(s.trim())).filter(n => !Number.isNaN(n)) : [2, 5, 8, 12, 16, 23, 38];
+      if (arr.length < 2) arr = [2, 5, 8, 12, 16, 23, 38];
+      arr.sort((a, b) => a - b);
+      const tm = code.match(/target\s*=\s*(-?\d+)/), target = tm ? Number(tm[1]) : 16;
+      const steps = [];
+      let prevVars = {}, low = 0, high = arr.length - 1, found = -1, askedMove = false;
+
+      function record(line, caption, ptrs, active = [], quiz = null) {
+        const vars = { args: '[]', target, low, high, ...ptrs, found };
+        const changed = [], diffs = [];
+        for (const k of Object.keys(vars)) {
+          if (prevVars[k] !== undefined && prevVars[k] !== vars[k]) {
+            changed.push(k); diffs.push({ label: k, oldVal: prevVars[k], newVal: vars[k] });
+          }
+        }
+        prevVars = { ...vars };
+        steps.push({ type: 'binarysearch', line, caption, vars, changed, diffs, breadcrumbs: ['Binary Search', found !== -1 ? 'Found!' : 'Narrow Range'], quiz, arr: [...arr], low, high, mid: ptrs.mid ?? null, active, found });
+      }
+
+      record(findLine(lines, /target\s*=/), `Search for target = ${target}`, {});
+      const lMid = findLine(lines, /mid\s*=/), lEq = findLine(lines, /arr\[mid\]\s*==/), lLt = findLine(lines, /arr\[mid\]\s*</), lGt = findLine(lines, /high\s*=\s*mid\s*-\s*1/);
+      while (low <= high) {
+        const mid = Math.floor((low + high) / 2);
+        record(lMid, `Check middle slot mid = ${mid} (value ${arr[mid]})`, { mid }, [mid]);
+        if (arr[mid] === target) { found = mid; record(lEq, `Found ${target} at index ${mid}!`, { mid }, [mid]); break; }
+        else if (arr[mid] < target) {
+          low = mid + 1;
+          record(lLt, `${arr[mid]} < ${target} → discard left half (low = ${low})`, { mid }, [mid], !askedMove ? {
+            q: `arr[${mid}] is ${arr[mid]}, which is smaller than target ${target}. Which half do we search next?`,
+            options: [`Right half (set low = ${mid + 1})`, `Left half (set high = ${mid - 1})`, `Start over from 0`],
+            answer: 0,
+            explain: 'Because the array is sorted, everything to the left of mid is also too small — so we jump low to mid + 1!'
+          } : null);
+          askedMove = true;
+        } else {
+          high = mid - 1;
+          record(lGt, `${arr[mid]} > ${target} → discard right half (high = ${high})`, { mid }, [mid]);
+        }
+      }
+      if (found === -1) record(findLine(lines, /Found at index/), `Target ${target} not found`, {});
+      return steps;
+    }
+
+    /* =========================================================================
+       5. DOM REFERENCES & RENDERING ENGINE
+       ========================================================================= */
+    const $ = (id) => document.getElementById(id);
+    const dom = {
+      langSelect: $('langSelect'), exampleSelect: $('exampleSelect'), scenarioSelect: $('scenarioSelect'),
+      editToggleBtn: $('editToggleBtn'), explainModeToggle: $('explainModeToggle'),
+      quizToggleBtn: $('quizToggleBtn'), quizScoreBadge: $('quizScoreBadge'),
+      presentationBtn: $('presentationBtn'), zoomSlider: $('zoomSlider'), zoomValue: $('zoomValue'),
+      runBtn: $('runBtn'), moduleBar: $('moduleBar'),
+      slideCounterPill: $('slideCounterPill'), slideTitle: $('slideTitle'), slideSummary: $('slideSummary'),
+      prevSlideBtn: $('prevSlideBtn'), nextSlideBtn: $('nextSlideBtn'), exitPresentationBtn: $('exitPresentationBtn'),
+      mobileTabs: $('mobileTabs'), splitContainer: $('splitContainer'),
+      fileNameLabel: $('fileNameLabel'), moduleRangeBadge: $('moduleRangeBadge'),
+      focusModeToggleBtn: $('focusModeToggleBtn'), modeBadge: $('modeBadge'),
+      codeViewer: $('codeViewer'), codeEditorWrap: $('codeEditorWrap'),
+      editorGutter: $('editorGutter'), codeTextarea: $('codeTextarea'),
+      breadcrumbBar: $('breadcrumbBar'), watchlistBar: $('watchlistBar'), vizZoomStage: $('vizZoomStage'),
+      quizCard: $('quizCard'), quizQuestion: $('quizQuestion'), quizOptions: $('quizOptions'),
+      quizFeedback: $('quizFeedback'), quizContinueBtn: $('quizContinueBtn'),
+      moduleGuideCard: $('moduleGuideCard'), moduleGuideTitle: $('moduleGuideTitle'),
+      moduleGuideLines: $('moduleGuideLines'), watchModuleRunBtn: $('watchModuleRunBtn'),
+      moduleGuideOverview: $('moduleGuideOverview'), moduleGuideAnalogy: $('moduleGuideAnalogy'),
+      prevPartBtn: $('prevPartBtn'), nextPartBtn: $('nextPartBtn'),
+      moduleWalkthroughList: $('moduleWalkthroughList'), moduleVarsSection: $('moduleVarsSection'), moduleVarsList: $('moduleVarsList'),
+      explainCard: $('explainCard'), explainHeader: $('explainHeader'), explainChevron: $('explainChevron'),
+      explainLinePill: $('explainLinePill'), explainTopicBadge: $('explainTopicBadge'), explainStyleTag: $('explainStyleTag'),
+      explainCodePreview: $('explainCodePreview'), explainText: $('explainText'), explainAnalogy: $('explainAnalogy'),
+      explainNow: $('explainNow'), explainWordsSection: $('explainWordsSection'), explainWordsGrid: $('explainWordsGrid'),
+      inspectActions: $('inspectActions'), jumpToStepBtn: $('jumpToStepBtn'), backToActiveBtn: $('backToActiveBtn'),
+      scopeTitle: $('scopeTitle'), stepCaption: $('stepCaption'), diffBanner: $('diffBanner'),
+      varsBar: $('varsBar'), stageBody: $('stageBody'),
+      consoleCard: $('consoleCard'), consoleBody: $('consoleBody'),
+      quickReplies: $('quickReplies'), consoleInput: $('consoleInput'), consoleSendBtn: $('consoleSendBtn'),
+      resetBtn: $('resetBtn'), stepBackBtn: $('stepBackBtn'), playPauseBtn: $('playPauseBtn'),
+      playIcon: $('playIcon'), pauseIcon: $('pauseIcon'), stepFwdBtn: $('stepFwdBtn'),
+      stepCounter: $('stepCounter'), scrubberWrap: $('scrubberWrap'), scrubberFill: $('scrubberFill'),
+      scrubberThumb: $('scrubberThumb'), scrubberTicks: $('scrubberTicks'),
+      speedSlider: $('speedSlider'), speedVal: $('speedVal'), toast: $('toast')
+    };
+
+    function showToast(msg) {
+      dom.toast.textContent = msg;
+      dom.toast.classList.add('show');
+      clearTimeout(dom.toast._t);
+      dom.toast._t = setTimeout(() => dom.toast.classList.remove('show'), 2100);
+    }
+
+    function renderCodeViewer() {
+      const lines = state.code.split('\n');
+      dom.codeViewer.innerHTML = lines.map((line, i) => `
+        <div class="code-line" data-line="${i + 1}" title="Click to explain Line ${i + 1}">
+          <span class="line-num">${i + 1}</span>
+          <span class="line-text">${highlightLine(line, state.lang) || ' '}</span>
+        </div>
+      `).join('');
+      dom.codeViewer.querySelectorAll('.code-line').forEach(el => {
+        el.addEventListener('click', () => {
+          state.inspectedLine = Number(el.dataset.line);
+          dom.codeViewer.querySelectorAll('.code-line.inspected').forEach(n => n.classList.remove('inspected'));
+          el.classList.add('inspected');
+          renderExplanationCard();
+        });
+      });
+      updateEditorGutter();
+      applyModuleCodeHighlights(false);
+    }
+
+    function updateEditorGutter() {
+      const count = dom.codeTextarea.value.split('\n').length;
+      dom.editorGutter.innerHTML = Array.from({ length: count }, (_, i) => `<div>${i + 1}</div>`).join('');
+    }
+
+    function getActiveModule() {
+      return state.modules.find(m => m.id === state.activeModuleId) || state.modules[0];
+    }
+
+    function renderModuleBar() {
+      state.modules = buildModulesForExample(state.example, state.code);
+      if (!state.modules.some(m => m.id === state.activeModuleId)) state.activeModuleId = 'all';
+      dom.moduleBar.innerHTML = `<span class="module-bar-label">Modules:</span>` + state.modules.map(m => `
+        <button type="button" class="module-pill ${m.id === state.activeModuleId ? 'active' : ''}" data-mod="${m.id}">${escapeHtml(m.label)}</button>
+      `).join('');
+      dom.moduleBar.querySelectorAll('.module-pill').forEach(b => b.addEventListener('click', () => selectModule(b.dataset.mod)));
+    }
+
+    function selectModule(modId) {
+      state.activeModuleId = modId;
+      state.activeSubStepIdx = -1;
+      state.hoveredSubStepIdx = -1;
+      if (modId === 'all') state.focusModuleOnly = false;
+      dom.moduleBar.querySelectorAll('.module-pill').forEach(b => b.classList.toggle('active', b.dataset.mod === modId));
+      renderModuleGuideCard();
+      applyModuleCodeHighlights(true);
+      updatePresentationSlideUI();
+    }
+
+    function applyModuleCodeHighlights(shouldScroll = false) {
+      dom.codeViewer.querySelectorAll('.module-start-banner').forEach(b => b.remove());
+      const mod = getActiveModule();
+      const lineEls = dom.codeViewer.querySelectorAll('.code-line');
+      if (!mod || mod.id === 'all') {
+        dom.moduleRangeBadge.style.display = 'none';
+        dom.focusModeToggleBtn.style.display = 'none';
+        lineEls.forEach(el => el.classList.remove('dimmed-outside', 'hidden-outside', 'in-module', 'in-subblock'));
+        return;
+      }
+      dom.moduleRangeBadge.style.display = 'inline-block';
+      dom.moduleRangeBadge.textContent = `${mod.label} • Lines ${mod.startLine}–${mod.endLine}`;
+      dom.focusModeToggleBtn.style.display = 'inline-flex';
+      dom.focusModeToggleBtn.textContent = state.focusModuleOnly ? 'Highlight in Full Code' : 'Focus Module Only';
+      dom.focusModeToggleBtn.classList.toggle('active', state.focusModuleOnly);
+
+      const subIdx = state.hoveredSubStepIdx >= 0 ? state.hoveredSubStepIdx : state.activeSubStepIdx;
+      const subStep = (mod.steps && subIdx >= 0) ? mod.steps[subIdx] : null;
+      lineEls.forEach(el => {
+        const ln = Number(el.dataset.line);
+        const inMod = ln >= mod.startLine && ln <= mod.endLine;
+        const inSub = subStep && ln >= subStep.startLine && ln <= subStep.endLine;
+        el.classList.toggle('in-module', inMod);
+        el.classList.toggle('in-subblock', Boolean(inSub));
+        el.classList.toggle('dimmed-outside', !inMod && !state.focusModuleOnly);
+        el.classList.toggle('hidden-outside', !inMod && state.focusModuleOnly);
+      });
+      const startEl = dom.codeViewer.querySelector(`.code-line[data-line="${mod.startLine}"]`);
+      if (startEl) {
+        const banner = document.createElement('div');
+        banner.className = 'module-start-banner';
+        banner.textContent = `● ${mod.title || mod.label} (Lines ${mod.startLine}–${mod.endLine})`;
+        startEl.parentNode.insertBefore(banner, startEl);
+      }
+      if (shouldScroll) {
+        const targetEl = dom.codeViewer.querySelector(`.code-line[data-line="${subStep ? subStep.startLine : mod.startLine}"]`);
+        if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function renderModuleGuideCard() {
+      const mod = getActiveModule();
+      if (!mod || mod.id === 'all') { dom.moduleGuideCard.classList.remove('visible'); return; }
+      dom.moduleGuideCard.classList.add('visible');
+      dom.moduleGuideTitle.textContent = mod.title || mod.label;
+      dom.moduleGuideLines.textContent = `Lines ${mod.startLine}–${mod.endLine}`;
+      const beg = state.explainMode === 'beginner';
+      dom.moduleGuideOverview.textContent = beg ? mod.overviewBeginner : (mod.overviewTech || mod.overviewBeginner);
+      if (beg && mod.analogy) {
+        dom.moduleGuideAnalogy.style.display = 'block';
+        dom.moduleGuideAnalogy.innerHTML = `<strong>Think of it like...</strong> ${mod.analogy.replace(/^Think of (it )?like\s*/i, '')}`;
+      } else dom.moduleGuideAnalogy.style.display = 'none';
+
+      const steps = mod.steps || [];
+      dom.moduleWalkthroughList.innerHTML = steps.map((st, idx) => `
+        <div class="walkthrough-step ${idx === state.activeSubStepIdx ? 'active' : ''}" data-sub="${idx}">
+          <div class="walkthrough-step-top">
+            <div class="walkthrough-step-name"><span class="step-num-badge">${idx + 1}</span><span>${escapeHtml(st.title)}</span></div>
+            <span class="walkthrough-lines-pill">Lines ${st.startLine}–${st.endLine}</span>
+          </div>
+          <div class="walkthrough-step-desc">${escapeHtml(st.desc)}</div>
+        </div>
+      `).join('');
+      dom.moduleWalkthroughList.querySelectorAll('.walkthrough-step').forEach(el => {
+        const idx = Number(el.dataset.sub);
+        el.addEventListener('click', () => { state.activeSubStepIdx = idx; renderModuleGuideCard(); applyModuleCodeHighlights(true); });
+        el.addEventListener('mouseenter', () => { state.hoveredSubStepIdx = idx; applyModuleCodeHighlights(false); });
+        el.addEventListener('mouseleave', () => { state.hoveredSubStepIdx = -1; applyModuleCodeHighlights(false); });
+      });
+      dom.prevPartBtn.disabled = state.activeSubStepIdx <= 0;
+      dom.nextPartBtn.disabled = state.activeSubStepIdx >= steps.length - 1;
+      const vars = mod.varsUsed || [];
+      dom.moduleVarsSection.style.display = vars.length ? 'block' : 'none';
+      dom.moduleVarsList.innerHTML = vars.map(v => `<div class="word-chip"><code>${escapeHtml(v)}</code>${beg && VAR_HINTS[v] ? `<span>— ${VAR_HINTS[v]}</span>` : ''}</div>`).join('');
+    }
+
+    function renderExplanationCard() {
+      const step = state.steps[state.currentStep];
+      if (!step) return;
+      const lines = state.code.split('\n');
+      const isInsp = state.inspectedLine !== null && state.inspectedLine !== step.line;
+      const ln = isInsp ? state.inspectedLine : step.line;
+      const rawLine = lines[ln - 1] || '';
+
+      dom.explainCard.classList.toggle('inspecting', isInsp);
+      dom.explainCard.classList.toggle('collapsed', state.explainCollapsed);
+      dom.explainChevron.textContent = state.explainCollapsed ? '▸' : '▾';
+
+      const info = analyzeCodeLine(rawLine, state.explainMode);
+      dom.explainLinePill.textContent = isInsp ? `Inspecting Line ${ln}` : `Line ${ln}`;
+      dom.explainTopicBadge.textContent = info.topic;
+      dom.explainStyleTag.textContent = state.explainMode === 'beginner' ? 'Simple Words' : 'Technical';
+      dom.explainCodePreview.innerHTML = highlightLine(rawLine.trim() || '(blank line)', state.lang);
+      dom.explainText.textContent = info.text;
+
+      if (info.analogy && state.explainMode === 'beginner') {
+        dom.explainAnalogy.style.display = 'block';
+        dom.explainAnalogy.innerHTML = `<strong>Think of it like...</strong> ${info.analogy.replace(/^Think of (it )?like\s*/i, '')}`;
+      } else dom.explainAnalogy.style.display = 'none';
+
+      if (isInsp) {
+        const matchIdx = state.steps.findIndex(s => s.line === ln);
+        dom.explainNow.innerHTML = matchIdx >= 0
+          ? `<strong>In This Run:</strong> Runs at <strong>Step ${matchIdx + 1}</strong>.`
+          : `<strong>Note:</strong> Structural line or not reached in this scenario.`;
+        dom.inspectActions.style.display = 'flex';
+        dom.jumpToStepBtn.style.display = matchIdx >= 0 ? 'inline-flex' : 'none';
+        dom.jumpToStepBtn.dataset.stepIdx = matchIdx;
+      } else {
+        dom.explainNow.innerHTML = `<strong>Right Now:</strong> ${escapeHtml(step.caption)}`;
+        dom.inspectActions.style.display = 'none';
+      }
+
+      const words = state.explainMode === 'beginner' ? WORD_GLOSSARY.filter(w => w.test.test(rawLine)).slice(0, 6) : [];
+      dom.explainWordsSection.style.display = words.length ? 'block' : 'none';
+      dom.explainWordsGrid.innerHTML = words.map(w => `<div class="word-chip"><code>${escapeHtml(w.token)}</code><span>${escapeHtml(w.desc)}</span></div>`).join('');
+    }
+
+    function renderWatchlist(step) {
+      const pinned = [...state.pinnedVars].filter(v => step.vars[v] !== undefined);
+      if (!pinned.length) {
+        dom.watchlistBar.innerHTML = `<span class="watchlist-label">Watchlist:</span><span style="font-size:11px;color:var(--text-muted);">Click 📌 on any variable below to pin it here</span>`;
+        return;
+      }
+      dom.watchlistBar.innerHTML = `<span class="watchlist-label">Watchlist:</span>` + pinned.map(k => {
+        const d = (step.diffs || []).find(x => x.label === k);
+        return `
+          <div class="watch-tile ${step.changed.includes(k) ? 'flashed' : ''}">
+            <span style="color:var(--text-secondary);">${k}:</span>
+            ${d ? `<span class="diff-old">${d.oldVal}</span><span class="diff-arrow">→</span><span class="diff-new">${d.newVal}</span>` : `<strong style="color:var(--text-primary);">${step.vars[k]}</strong>`}
+            <button class="watch-unpin" data-unpin="${k}" title="Unpin">×</button>
+          </div>
+        `;
+      }).join('');
+      dom.watchlistBar.querySelectorAll('.watch-unpin').forEach(b => b.addEventListener('click', () => {
+        state.pinnedVars.delete(b.dataset.unpin);
+        renderStep(state.currentStep);
+      }));
+    }
+
+    function renderTicks() {
+      const total = state.steps.length;
+      const tickCount = Math.min(total, 45);
+      let html = '';
+      for (let i = 0; i < tickCount; i++) {
+        const stepIdx = total > 1 ? Math.round((i / (tickCount - 1)) * (total - 1)) : 0;
+        const isQuiz = state.quizMode && state.steps[stepIdx] && state.steps[stepIdx].quiz;
+        html += `<div class="scrubber-tick ${isQuiz ? 'quiz-mark' : ''}"></div>`;
+      }
+      dom.scrubberTicks.innerHTML = html;
+    }
+
+    function renderStep(idx) {
+      if (!state.steps.length) return;
+      state.currentStep = Math.max(0, Math.min(idx, state.steps.length - 1));
+      state.inspectedLine = null;
+      const step = state.steps[state.currentStep];
+
+      // 1. Highlight active line
+      dom.codeViewer.querySelectorAll('.code-line.active, .code-line.inspected').forEach(n => n.classList.remove('active', 'inspected'));
+      const activeEl = dom.codeViewer.querySelector(`.code-line[data-line="${step.line}"]`);
+      if (activeEl) {
+        activeEl.classList.add('active');
+        activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      // 2. Breadcrumb & Watchlist
+      const crumbs = step.breadcrumbs || ['Main'];
+      dom.breadcrumbBar.innerHTML = `<span class="breadcrumb-label">You Are Here:</span>` + crumbs.map((c, i) => `
+        ${i > 0 ? '<span class="crumb-sep">›</span>' : ''}
+        <span class="crumb-pill ${i === crumbs.length - 1 ? 'current' : ''}">${escapeHtml(c)}</span>
+      `).join('');
+      renderWatchlist(step);
+
+      // 3. Predict Quiz Checkpoint
+      if (state.quizMode && step.quiz && !state.answeredSteps.has(state.currentStep)) {
+        stopPlayback();
+        dom.quizCard.classList.add('visible');
+        dom.quizQuestion.textContent = step.quiz.q;
+        dom.quizFeedback.classList.remove('visible');
+        dom.quizContinueBtn.style.display = 'none';
+        dom.quizOptions.innerHTML = step.quiz.options.map((opt, i) => `
+          <button type="button" class="quiz-opt-btn" data-opt="${i}">${escapeHtml(opt)}</button>
+        `).join('');
+        dom.quizOptions.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const chosen = Number(btn.dataset.opt);
+            const correct = step.quiz.answer;
+            state.answeredSteps.add(state.currentStep);
+            state.quizAnswered++;
+            if (chosen === correct) state.quizCorrect++;
+            dom.quizScoreBadge.textContent = `${state.quizCorrect}/${state.quizAnswered}`;
+            dom.quizOptions.querySelectorAll('.quiz-opt-btn').forEach((b, i) => {
+              b.disabled = true;
+              if (i === correct) b.classList.add('correct');
+              else if (i === chosen) b.classList.add('wrong');
+            });
+            dom.quizFeedback.innerHTML = `${chosen === correct ? '<strong style="color:var(--accent);">Spot on!</strong> ' : '<strong style="color:var(--danger);">Good try!</strong> '}${escapeHtml(step.quiz.explain)}`;
+            dom.quizFeedback.classList.add('visible');
+            dom.quizContinueBtn.style.display = 'inline-flex';
+          });
+        });
+      } else {
+        dom.quizCard.classList.remove('visible');
+      }
+
+      // 4. Before -> After Change Pills
+      const diffs = step.diffs || [];
+      dom.diffBanner.classList.toggle('visible', diffs.length > 0);
+      dom.diffBanner.innerHTML = diffs.length ? `<span class="diff-label">Changed:</span>` + diffs.map(d => `
+        <span class="diff-pill">
+          <span style="color:var(--text-secondary);">${escapeHtml(d.label)}:</span>
+          <span class="diff-old">${escapeHtml(d.oldVal)}</span>
+          <span class="diff-arrow">→</span>
+          <span class="diff-new">${escapeHtml(d.newVal)}</span>
+        </span>
+      `).join('') : '';
+
+      // 5. Scope Header & Local Variables with Pin Button
+      dom.stepCaption.textContent = step.caption;
+      dom.varsBar.innerHTML = Object.entries(step.vars).map(([k, v]) => {
+        const isPinned = state.pinnedVars.has(k);
+        return `
+          <div class="var-pill ${step.changed.includes(k) ? 'changed' : ''}">
+            <div class="var-pill-top">
+              <span class="var-name">${k}</span><span class="var-eq">=</span><span class="var-val">${v}</span>
+              <button type="button" class="pin-btn ${isPinned ? 'pinned' : ''}" data-pin="${k}" title="${isPinned ? 'Unpin' : 'Pin to Watchlist'}">📌</button>
+            </div>
+            ${state.explainMode === 'beginner' && VAR_HINTS[k] ? `<span class="var-hint">${VAR_HINTS[k]}</span>` : ''}
+          </div>
+        `;
+      }).join('');
+      dom.varsBar.querySelectorAll('.pin-btn').forEach(btn => btn.addEventListener('click', () => {
+        const k = btn.dataset.pin;
+        if (state.pinnedVars.has(k)) state.pinnedVars.delete(k);
+        else state.pinnedVars.add(k);
+        renderStep(state.currentStep);
+      }));
+
+      // 6. Explanation & Visualizer Stage
+      renderExplanationCard();
+      if (step.type === 'cafe') {
+        dom.consoleCard.style.display = 'block';
+        renderCafeStage(step);
+      } else {
+        dom.consoleCard.style.display = 'none';
+        if (step.type === 'linkedlist') renderLinkedListStage(step);
+        else if (step.type === 'array') renderArrayStage(step);
+        else if (step.type === 'binarysearch') renderBinarySearchStage(step);
+      }
+
+      // 7. Mobile Inactive Tab Update Dot
+      const curMobTab = dom.splitContainer.dataset.mobileTab;
+      dom.mobileTabs.querySelectorAll('.mobile-tab-btn').forEach(b => {
+        if (b.dataset.tab !== curMobTab) b.classList.add('has-update');
+      });
+
+      // 8. Playback Bar
+      const total = state.steps.length;
+      dom.stepCounter.innerHTML = `Step <strong>${state.currentStep + 1}</strong> / ${total}`;
+      const pct = total > 1 ? (state.currentStep / (total - 1)) * 100 : 100;
+      dom.scrubberFill.style.width = `${pct}%`;
+      dom.scrubberThumb.style.left = `${pct}%`;
+      dom.stepBackBtn.disabled = state.currentStep === 0;
+      dom.stepFwdBtn.disabled = state.currentStep === total - 1;
+      Array.from(dom.scrubberTicks.children).forEach((t, i, arr) => {
+        t.classList.toggle('passed', (arr.length > 1 ? (i / (arr.length - 1)) * 100 : 0) <= pct);
+      });
+    }
+
+    /** Render JavaApplication18 Parallel Arrays with Interactive Row-Linking Hover/Tap */
+    function renderCafeStage(step) {
+      const m = step.mem;
+      const uCols = m.userCount + 1;
+      const ptrsForCol = (ptrMap, col) => {
+        const names = Object.entries(ptrMap).filter(([, v]) => v === col).map(([k]) => k);
+        if (!names.length) return '';
+        return `<div class="inline-ptr-stack">${names.map(name => `<div style="display:flex;flex-direction:column;align-items:center;"><div class="ptr-stem"></div><span class="ptr-pill ${name === 'i' ? 'secondary' : ''}">${name}</span></div>`).join('')}</div>`;
+      };
+
+      let uHeaders = '<th>Array</th>';
+      for (let c = 0; c < uCols; c++) uHeaders += `<th>[${c}]${c === m.userCount ? ' (next)' : ''}</th>`;
+      const buildRow = (label, arr, fmt, group) => {
+        let cells = `<td class="row-label">${label}</td>`;
+        for (let c = 0; c < uCols; c++) {
+          const isNull = c === m.userCount;
+          let cls = 'arr-cell';
+          if (isNull) cls += ' null-slot';
+          else if (c === step.activeUserCol) cls += ' active-col';
+          else if (c === step.shiftFromCol) cls += ' shift-src';
+          cells += `<td class="${cls}" ${!isNull ? `data-link-group="${group}" data-link-idx="${c}"` : ''}>${isNull ? 'null' : fmt(arr[c])}</td>`;
+        }
+        return `<tr>${cells}</tr>`;
+      };
+
+      let uPtrRow = '<td></td>';
+      for (let c = 0; c < uCols; c++) uPtrRow += `<td>${ptrsForCol(step.userPointers, c)}</td>`;
+
+      const tCols = m.tariffCount + 1;
+      let tHeaders = '<th>Array</th>';
+      for (let c = 0; c < tCols; c++) tHeaders += `<th>[${c}]</th>`;
+      const buildTRow = (label, arr, fmt) => {
+        let cells = `<td class="row-label">${label}</td>`;
+        for (let c = 0; c < tCols; c++) {
+          const isNull = c === m.tariffCount;
+          cells += `<td class="arr-cell ${isNull ? 'null-slot' : ''}" ${!isNull ? `data-link-group="tariff" data-link-idx="${c}"` : ''}>${isNull ? 'null' : fmt(arr[c])}</td>`;
+        }
+        return `<tr>${cells}</tr>`;
+      };
+
+      dom.stageBody.innerHTML = `
+        <div class="linked-record-banner" id="linkedRecordBanner"></div>
+        ${step.shiftMsg ? `<div class="shift-banner">← ${step.shiftMsg}</div>` : ''}
+
+        <div class="ds-section">
+          <div class="ds-section-title">
+            <span>Customer Parallel Arrays (Hover or tap any slot to see linked row)</span>
+            <span class="meta">userCount = ${m.userCount} / 50</span>
+          </div>
+          <div class="parallel-grid-wrap">
+            <table class="parallel-table">
+              <thead><tr>${uHeaders}</tr></thead>
+              <tbody>
+                ${buildRow('usernames[]', m.usernames, v => `"${v}"`, 'user')}
+                ${buildRow('passwords[]', m.passwords, v => `"${v}"`, 'user')}
+                ${buildRow('credits[]', m.credits, v => `PHP ${Number(v).toFixed(1)}`, 'user')}
+                ${buildRow('remainingMins[]', m.remainingMins, v => `${v}m`, 'user')}
+                ${buildRow('isPaused[]', m.isPaused, v => `<span class="status-chip ${v ? 'paused' : 'active'}">${v ? 'PAUSED' : 'ACTIVE'}</span>`, 'user')}
+                <tr class="col-pointers-row">${uPtrRow}</tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="ds-section">
+          <div class="ds-section-title">
+            <span>Pricing & Tariffs Parallel Arrays</span>
+            <span class="meta">tariffCount = ${m.tariffCount} / 50</span>
+          </div>
+          <div class="parallel-grid-wrap" style="padding-bottom:8px;">
+            <table class="parallel-table">
+              <thead><tr>${tHeaders}</tr></thead>
+              <tbody>
+                ${buildTRow('tariffNames[]', m.tariffNames, v => `"${v}"`)}
+                ${buildTRow('tariffPrices[]', m.tariffPrices, v => `PHP ${Number(v).toFixed(1)}`)}
+                ${buildTRow('tariffMinutes[]', m.tariffMinutes, v => `${v}m`)}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="ds-section">
+          <div class="ds-section-title">
+            <span>Transactions Log Array</span>
+            <span class="meta">transCount = ${m.transCount} | totalRevenue = PHP ${m.totalRevenue.toFixed(1)}</span>
+          </div>
+          <div class="tx-list">
+            ${m.transactions.length ? m.transactions.map((t, i) => `<div class="tx-item">[${i}] ${escapeHtml(t)}</div>`).join('') : `<div class="arr-cell null-slot">null (empty)</div>`}
+          </div>
+        </div>
+      `;
+
+      // Bind Parallel-Array Row Linking (hover + tap)
+      const banner = $('linkedRecordBanner');
+      const highlightLink = (group, idx) => {
+        dom.stageBody.querySelectorAll('.arr-cell.linked-hover').forEach(c => c.classList.remove('linked-hover'));
+        if (group === null) { banner.classList.remove('visible'); return; }
+        dom.stageBody.querySelectorAll(`.arr-cell[data-link-group="${group}"][data-link-idx="${idx}"]`).forEach(c => c.classList.add('linked-hover'));
+        banner.classList.add('visible');
+        if (group === 'user') {
+          banner.innerHTML = `<span><strong>Linked Customer Row [${idx}]:</strong> "${m.usernames[idx]}" | pass: "${m.passwords[idx]}" | PHP ${Number(m.credits[idx]).toFixed(1)} | ${m.remainingMins[idx]} mins | ${m.isPaused[idx] ? 'PAUSED' : 'ACTIVE'}</span>`;
+        } else {
+          banner.innerHTML = `<span><strong>Linked Tariff Row [${idx}]:</strong> "${m.tariffNames[idx]}" | PHP ${Number(m.tariffPrices[idx]).toFixed(1)} | ${m.tariffMinutes[idx]} mins</span>`;
+        }
+      };
+      dom.stageBody.querySelectorAll('.arr-cell[data-link-group]').forEach(cell => {
+        const g = cell.dataset.linkGroup, i = Number(cell.dataset.linkIdx);
+        cell.addEventListener('mouseenter', () => highlightLink(g, i));
+        cell.addEventListener('click', () => highlightLink(g, i));
+        cell.addEventListener('mouseleave', () => highlightLink(null, -1));
+      });
+
+      // Console & Quick Replies
+      dom.consoleBody.innerHTML = step.consoleLogs.map(e => `<div class="console-line ${e.kind === 'input' ? 'input-echo' : e.kind === 'error' ? 'error-msg' : e.kind === 'success' ? 'success-msg' : ''}">${escapeHtml(e.text)}</div>`).join('');
+      dom.consoleBody.scrollTop = dom.consoleBody.scrollHeight;
+
+      const wp = step.waitingPrompt;
+      if (wp && wp.quickReplies) {
+        dom.quickReplies.innerHTML = `<span style="font-size:11px;color:var(--warn);">Waiting for ${wp.promptType}:</span>` + wp.quickReplies.map(q => `
+          <button type="button" class="quick-reply-btn" data-val="${escapeHtml(q.val)}">${escapeHtml(q.label)}</button>
+        `).join('');
+        dom.quickReplies.querySelectorAll('.quick-reply-btn').forEach(b => b.addEventListener('click', () => submitInteractiveInput(b.dataset.val)));
+      } else {
+        dom.quickReplies.innerHTML = `<span style="font-size:11px;color:var(--text-muted);">Tip: Type any menu choice below or switch to Live Interactive Console Mode to drive the app live!</span>`;
+      }
+    }
+
+    function renderLinkedListStage(step) {
+      const n = step.vals.length, gap = 108, leftPad = 36;
+      const xFor = (i) => leftPad + (i + 1) * gap;
+      const totalW = xFor(n) + 75;
+      let svg = `<defs><marker id="arrowGreen" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" fill="#4ade80"/></marker></defs>`;
+      for (let i = 0; i < n; i++) {
+        const t = step.edges[i], y = 70;
+        if (t === i + 1) svg += `<line x1="${xFor(i) + 58}" y1="${y}" x2="${xFor(t) - 4}" y2="${y}" stroke="#4ade80" stroke-width="2.4" marker-end="url(#arrowGreen)"/>`;
+        else if (t === i - 1) svg += `<line x1="${xFor(i) - 2}" y1="${y}" x2="${t === -1 ? xFor(-1) + 52 : xFor(t) + 60}" y2="${y}" stroke="#4ade80" stroke-width="2.4" marker-end="url(#arrowGreen)"/>`;
+      }
+      let nodes = `<div class="null-box" style="left:${xFor(-1)}px;">null</div>`;
+      for (let i = 0; i < n; i++) nodes += `<div class="ll-node ${step.pointers.current === i ? 'active' : ''}" style="left:${xFor(i)}px;">${step.vals[i]}</div>`;
+      nodes += `<div class="null-box" style="left:${xFor(n)}px;">null</div>`;
+
+      const buckets = {};
+      ['head', 'previous', 'current', 'next'].forEach(name => {
+        const t = step.pointers[name];
+        if (t !== null && t !== undefined) (buckets[t] = buckets[t] || []).push(name);
+      });
+      let ptrs = '';
+      Object.entries(buckets).forEach(([tStr, names]) => {
+        const t = Number(tStr), cx = (t === -1 || t === n) ? xFor(t) + 24 : xFor(t) + 28;
+        names.forEach((name, sIdx) => {
+          const cls = name === 'previous' ? 'warn' : name === 'next' ? 'secondary' : '';
+          ptrs += `<div class="ptr-badge ${cls}" style="left:${cx}px;top:${104 + sIdx * 32}px;">${sIdx === 0 ? '<div class="ptr-stem"></div>' : ''}<span class="ptr-pill ${cls}">${name}</span></div>`;
+        });
+      });
+      dom.stageBody.innerHTML = `<div class="ll-stage"><div class="ll-canvas" style="width:${totalW}px;height:210px;"><svg class="ll-svg">${svg}</svg>${nodes}${ptrs}</div></div>`;
+    }
+
+    function renderArrayStage(step) {
+      const n = step.arr.length, gap = 84, leftPad = 32, xFor = (i) => leftPad + i * gap;
+      const totalW = leftPad * 2 + (n - 1) * gap + 56;
+      let svg = '';
+      if (step.swapPair) {
+        const [a, b] = step.swapPair, x1 = xFor(a) + 28, x2 = xFor(b) + 28;
+        svg = `<path d="M ${x1} 38 Q ${(x1 + x2) / 2} 6 ${x2} 38" fill="none" stroke="#4ade80" stroke-width="2.4" stroke-dasharray="4 3"/>`;
+      }
+      let nodes = step.arr.map((v, i) => `<div class="ll-node ${step.active.includes(i) ? 'active' : i >= step.sortedFrom ? 'sorted' : ''}" style="left:${xFor(i)}px;"><span class="node-index-top">[${i}]</span>${v}</div>`).join('');
+      let ptrs = step.pointers.j !== undefined ? `<div class="ptr-badge" style="left:${xFor(step.pointers.j) + 28}px;top:104px;"><div class="ptr-stem"></div><span class="ptr-pill">j</span></div><div class="ptr-badge secondary" style="left:${xFor(step.pointers.j + 1) + 28}px;top:104px;"><div class="ptr-stem"></div><span class="ptr-pill secondary">j+1</span></div>` : '';
+      dom.stageBody.innerHTML = `<div class="ll-stage"><div class="ll-canvas" style="width:${totalW}px;height:175px;"><svg class="ll-svg">${svg}</svg>${nodes}${ptrs}</div></div>`;
+    }
+
+    function renderBinarySearchStage(step) {
+      const n = step.arr.length, gap = 80, leftPad = 32, xFor = (i) => leftPad + i * gap;
+      const totalW = leftPad * 2 + (n - 1) * gap + 56;
+      let nodes = step.arr.map((v, i) => `<div class="ll-node ${step.active.includes(i) ? 'active' : ''} ${i < step.low || i > step.high ? 'dimmed' : ''}" style="left:${xFor(i)}px;"><span class="node-index-top">[${i}]</span>${v}</div>`).join('');
+      const buckets = {};
+      [['low', step.low], ['mid', step.mid], ['high', step.high]].forEach(([name, idx]) => {
+        if (idx !== null && idx !== undefined && idx >= 0 && idx < n) (buckets[idx] = buckets[idx] || []).push(name);
+      });
+      let ptrs = '';
+      Object.entries(buckets).forEach(([idxStr, names]) => {
+        const idx = Number(idxStr);
+        names.forEach((name, sIdx) => {
+          const cls = name === 'mid' ? '' : name === 'low' ? 'secondary' : 'warn';
+          ptrs += `<div class="ptr-badge ${cls}" style="left:${xFor(idx) + 28}px;top:${104 + sIdx * 32}px;">${sIdx === 0 ? '<div class="ptr-stem"></div>' : ''}<span class="ptr-pill ${cls}">${name}</span></div>`;
+        });
+      });
+      dom.stageBody.innerHTML = `<div class="ll-stage"><div class="ll-canvas" style="width:${totalW}px;height:200px;">${nodes}${ptrs}</div></div>`;
+    }
+
+    /* =========================================================================
+       6. INTERACTIVE CONSOLE, PRESENTATION MODE & PLAYBACK CONTROLLERS
+       ========================================================================= */
+    function submitInteractiveInput(val) {
+      const trimmed = val.trim();
+      if (!trimmed) return;
+      if (state.scenario !== 'interactive') {
+        state.scenario = 'interactive';
+        dom.scenarioSelect.value = 'interactive';
+        state.interactiveInputs = [];
+      }
+      state.interactiveInputs.push(trimmed);
+      dom.consoleInput.value = '';
+      const prevLen = state.steps.length;
+      state.steps = generateCafeTrace(state.code, 'interactive', state.interactiveInputs);
+      renderTicks();
+      renderStep(Math.min(state.steps.length - 1, Math.max(0, prevLen)));
+      if (state.steps.length - 1 > state.currentStep) startPlayback();
+    }
+
+    function updatePresentationSlideUI() {
+      if (!state.presentationMode) return;
+      const slides = state.modules.filter(m => m.id !== 'all');
+      if (!slides.length) return;
+      const idx = Math.max(0, Math.min(state.slideIdx, slides.length - 1));
+      state.slideIdx = idx;
+      const mod = slides[idx];
+      dom.slideCounterPill.textContent = `Slide ${idx + 1} / ${slides.length}`;
+      dom.slideTitle.textContent = mod.title || mod.label;
+      dom.slideSummary.textContent = mod.overviewBeginner || '';
+      dom.prevSlideBtn.disabled = idx === 0;
+      dom.nextSlideBtn.disabled = idx === slides.length - 1;
+    }
+
+    function setPresentationMode(on) {
+      state.presentationMode = on;
+      document.body.classList.toggle('presentation-mode', on);
+      dom.presentationBtn.classList.toggle('active', on);
+      if (on) {
+        const slides = state.modules.filter(m => m.id !== 'all');
+        if (slides.length) {
+          state.slideIdx = 0;
+          selectModule(slides[0].id);
+        }
+        showToast('Presentation Mode ON — Use ← / → arrows or Slide buttons');
+      } else {
+        selectModule('all');
+      }
+    }
+
+    function stopPlayback() {
+      state.isPlaying = false;
+      clearInterval(state.playTimer);
+      dom.playIcon.style.display = 'block';
+      dom.pauseIcon.style.display = 'none';
+    }
+
+    function startPlayback() {
+      if (state.currentStep >= state.steps.length - 1) renderStep(0);
+      state.isPlaying = true;
+      dom.playIcon.style.display = 'none';
+      dom.pauseIcon.style.display = 'block';
+      clearInterval(state.playTimer);
+      state.playTimer = setInterval(() => {
+        if (state.currentStep < state.steps.length - 1) renderStep(state.currentStep + 1);
+        else stopPlayback();
+      }, Math.max(180, Math.round(950 / state.speed)));
+    }
+
+    function setEditMode(editing) {
+      state.isEditing = editing;
+      dom.editToggleBtn.classList.toggle('active', editing);
+      dom.modeBadge.textContent = editing ? 'Editing' : 'Viewing';
+      dom.modeBadge.classList.toggle('editing', editing);
+      dom.codeViewer.style.display = editing ? 'none' : 'block';
+      dom.codeEditorWrap.classList.toggle('active', editing);
+      if (editing) { stopPlayback(); dom.codeTextarea.value = state.code; updateEditorGutter(); dom.codeTextarea.focus(); }
+    }
+
+    function runCurrentCode() {
+      stopPlayback();
+      if (state.isEditing) { state.code = dom.codeTextarea.value; setEditMode(false); }
+      state.answeredSteps.clear();
+      renderModuleBar();
+      renderCodeViewer();
+      renderModuleGuideCard();
+
+      if (state.example === 'cafe') state.steps = generateCafeTrace(state.code, state.scenario, state.interactiveInputs);
+      else if (state.example === 'linkedlist') state.steps = generateLinkedListTrace(state.code);
+      else if (state.example === 'bubblesort') state.steps = generateBubbleSortTrace(state.code);
+      else if (state.example === 'binarysearch') state.steps = generateBinarySearchTrace(state.code);
+
+      renderTicks();
+      renderStep(0);
+      showToast(`Ready — ${state.steps.length} execution steps`);
+    }
+
+    function loadPreset() {
+      stopPlayback();
+      const preset = EXAMPLES[state.example][state.lang] || EXAMPLES[state.example].java;
+      state.code = preset.code;
+      dom.fileNameLabel.textContent = preset.filename;
+      dom.scopeTitle.textContent = preset.scope;
+      dom.codeTextarea.value = state.code;
+      state.pinnedVars = state.example === 'cafe'
+        ? new Set(['userCount', 'totalRevenue', 'transCount'])
+        : state.example === 'linkedlist' ? new Set(['head', 'previous', 'current', 'next'])
+        : new Set(['low', 'mid', 'high', 'found']);
+      setEditMode(false);
+      runCurrentCode();
+    }
+
+    /* =========================================================================
+       7. EVENT LISTENERS
+       ========================================================================= */
+    dom.exampleSelect.addEventListener('change', e => { state.example = e.target.value; loadPreset(); });
+    dom.langSelect.addEventListener('change', e => { state.lang = e.target.value; loadPreset(); });
+    dom.scenarioSelect.addEventListener('change', e => {
+      state.scenario = e.target.value;
+      if (state.scenario === 'interactive') state.interactiveInputs = [];
+      runCurrentCode();
+    });
+    dom.runBtn.addEventListener('click', runCurrentCode);
+    dom.editToggleBtn.addEventListener('click', () => setEditMode(!state.isEditing));
+    dom.codeTextarea.addEventListener('input', updateEditorGutter);
+    dom.codeTextarea.addEventListener('scroll', () => { dom.editorGutter.scrollTop = dom.codeTextarea.scrollTop; });
+
+    dom.zoomSlider.addEventListener('input', e => {
+      state.zoom = Number(e.target.value);
+      dom.zoomValue.textContent = `${state.zoom}%`;
+      dom.vizZoomStage.style.transform = `scale(${state.zoom / 100})`;
+    });
+    dom.speedSlider.addEventListener('input', e => {
+      state.speed = Number(e.target.value);
+      dom.speedVal.textContent = `${state.speed.toFixed(1)}x`;
+      if (state.isPlaying) startPlayback();
+    });
+
+    dom.explainModeToggle.querySelectorAll('.mode-pill-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.explainMode = btn.dataset.mode;
+      dom.explainModeToggle.querySelectorAll('.mode-pill-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderModuleGuideCard();
+      renderStep(state.currentStep);
+    }));
+
+    dom.quizToggleBtn.addEventListener('click', () => {
+      state.quizMode = !state.quizMode;
+      dom.quizToggleBtn.classList.toggle('warn-active', state.quizMode);
+      renderTicks();
+      renderStep(state.currentStep);
+      showToast(state.quizMode ? 'Predict Quiz Mode ON — Playback pauses at key steps!' : 'Predict Quiz Mode OFF');
+    });
+    dom.quizContinueBtn.addEventListener('click', () => { dom.quizCard.classList.remove('visible'); startPlayback(); });
+
+    dom.presentationBtn.addEventListener('click', () => setPresentationMode(!state.presentationMode));
+    dom.exitPresentationBtn.addEventListener('click', () => setPresentationMode(false));
+    dom.prevSlideBtn.addEventListener('click', () => {
+      const slides = state.modules.filter(m => m.id !== 'all');
+      if (state.slideIdx > 0) { state.slideIdx--; selectModule(slides[state.slideIdx].id); }
+    });
+    dom.nextSlideBtn.addEventListener('click', () => {
+      const slides = state.modules.filter(m => m.id !== 'all');
+      if (state.slideIdx < slides.length - 1) { state.slideIdx++; selectModule(slides[state.slideIdx].id); }
+    });
+
+    dom.focusModeToggleBtn.addEventListener('click', () => { state.focusModuleOnly = !state.focusModuleOnly; applyModuleCodeHighlights(true); });
+    dom.prevPartBtn.addEventListener('click', () => {
+      const mod = getActiveModule();
+      if (mod && mod.steps) { state.activeSubStepIdx = Math.max(0, state.activeSubStepIdx - 1); renderModuleGuideCard(); applyModuleCodeHighlights(true); }
+    });
+    dom.nextPartBtn.addEventListener('click', () => {
+      const mod = getActiveModule();
+      if (mod && mod.steps) { state.activeSubStepIdx = Math.min(mod.steps.length - 1, state.activeSubStepIdx + 1); renderModuleGuideCard(); applyModuleCodeHighlights(true); }
+    });
+    dom.watchModuleRunBtn.addEventListener('click', () => {
+      const mod = getActiveModule();
+      if (!mod || mod.id === 'all') return;
+      if (state.example === 'cafe' && mod.scenario && state.scenario !== mod.scenario) {
+        state.scenario = mod.scenario;
+        dom.scenarioSelect.value = mod.scenario;
+        runCurrentCode();
+      }
+      const matchIdx = state.steps.findIndex(s => s.line >= mod.startLine && s.line <= mod.endLine);
+      if (matchIdx >= 0) renderStep(matchIdx);
+      startPlayback();
+    });
+
+    dom.explainHeader.addEventListener('click', () => { state.explainCollapsed = !state.explainCollapsed; renderExplanationCard(); });
+    dom.jumpToStepBtn.addEventListener('click', () => { const i = Number(dom.jumpToStepBtn.dataset.stepIdx); if (i >= 0) { stopPlayback(); renderStep(i); } });
+    dom.backToActiveBtn.addEventListener('click', () => { state.inspectedLine = null; dom.codeViewer.querySelectorAll('.code-line.inspected').forEach(n => n.classList.remove('inspected')); renderExplanationCard(); });
+
+    dom.consoleSendBtn.addEventListener('click', () => submitInteractiveInput(dom.consoleInput.value));
+    dom.consoleInput.addEventListener('keydown', e => { if (e.key === 'Enter') submitInteractiveInput(dom.consoleInput.value); });
+
+    dom.playPauseBtn.addEventListener('click', () => state.isPlaying ? stopPlayback() : startPlayback());
+    dom.resetBtn.addEventListener('click', () => { stopPlayback(); renderStep(0); });
+    dom.stepBackBtn.addEventListener('click', () => { stopPlayback(); renderStep(state.currentStep - 1); });
+    dom.stepFwdBtn.addEventListener('click', () => { stopPlayback(); renderStep(state.currentStep + 1); });
+
+    // Mobile Tabs
+    dom.mobileTabs.querySelectorAll('.mobile-tab-btn').forEach(btn => btn.addEventListener('click', () => {
+      dom.splitContainer.dataset.mobileTab = btn.dataset.tab;
+      dom.mobileTabs.querySelectorAll('.mobile-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      btn.classList.remove('has-update');
+    }));
+
+    // Scrubber
+    let isScrubbing = false;
+    const scrubTo = (x) => {
+      const r = dom.scrubberWrap.getBoundingClientRect();
+      renderStep(Math.round(Math.max(0, Math.min(1, (x - r.left) / r.width)) * (state.steps.length - 1)));
+    };
+    dom.scrubberWrap.addEventListener('mousedown', e => { stopPlayback(); isScrubbing = true; scrubTo(e.clientX); });
+    window.addEventListener('mousemove', e => { if (isScrubbing) scrubTo(e.clientX); });
+    window.addEventListener('mouseup', () => { isScrubbing = false; });
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', e => {
+      if (state.isEditing || document.activeElement.tagName === 'INPUT') return;
+      if (e.key === 'Escape' && state.presentationMode) { setPresentationMode(false); return; }
+      if (state.presentationMode && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) {
+        e.preventDefault();
+        if (e.code === 'ArrowLeft') dom.prevSlideBtn.click();
+        else dom.nextSlideBtn.click();
+        return;
+      }
+      if (e.code === 'Space') { e.preventDefault(); dom.playPauseBtn.click(); }
+      else if (e.code === 'ArrowLeft') { e.preventDefault(); stopPlayback(); renderStep(state.currentStep - 1); }
+      else if (e.code === 'ArrowRight') { e.preventDefault(); stopPlayback(); renderStep(state.currentStep + 1); }
+      else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); stopPlayback(); renderStep(0); }
+    });
+
+    // Draggable Split Resizer
+    const resizer = $('resizer'), leftPanel = $('leftPanel');
+    let isResizing = false;
+    resizer.addEventListener('mousedown', () => { isResizing = true; resizer.classList.add('dragging'); document.body.style.cursor = 'col-resize'; });
+    window.addEventListener('mousemove', e => {
+      if (!isResizing) return;
+      const r = dom.splitContainer.getBoundingClientRect();
+      leftPanel.style.width = `${Math.max(25, Math.min(75, ((e.clientX - r.left) / r.width) * 100))}%`;
+    });
+    window.addEventListener('mouseup', () => { if (isResizing) { isResizing = false; resizer.classList.remove('dragging'); document.body.style.cursor = ''; } });
+
+    window.addEventListener('DOMContentLoaded', loadPreset);
+  </script>
+</body>
+</html>
