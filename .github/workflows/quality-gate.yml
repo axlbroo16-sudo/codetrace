@@ -1,0 +1,40 @@
+name: PlayGo Quality & Anti-Slop Gate
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run deterministic PlayGo gate (syntax, a11y, anti-slop, regression IDs)
+        run: python3 scripts/playgo_gate.py index.html
+
+      - name: Run Impeccable anti-slop SARIF scan (advisory)
+        continue-on-error: true
+        run: npx --yes impeccable detect --sarif index.html > impeccable.sarif || test $? -eq 2
+
+      - name: Upload Impeccable SARIF to GitHub Code Scanning
+        if: always() && hashFiles('impeccable.sarif') != ''
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: impeccable.sarif
+          category: impeccable
