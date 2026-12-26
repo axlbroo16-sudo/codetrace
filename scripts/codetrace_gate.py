@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zero-dependency quality & anti-slop gate for axljohn-playgo (CodeTrace).
+"""Zero-dependency quality & anti-slop gate for codetrace (CodeTrace).
 
 Runs in <1s locally (Windows/Mac/Linux), in Git pre-commit hooks, and in GitHub Actions.
 Exit code 0 = PASS, Exit code 1 = FAIL (blocks commit/deploy with root-cause fix hints).
@@ -18,9 +18,10 @@ REQUIRED_IDS = [
     "langSelect", "exampleSelect", "runBtn", "codeViewer", "codeTextarea",
     "scrubberWrap", "playPauseBtn", "themeToggleBtn", "shortcutsModal",
     "copyCodeBtn", "algoControlsBar", "metricsStrip",
+    "vizTabs", "editToggleBtn", "zoomSlider",
 ]
 
-def check_playgo(html_path: Path) -> dict:
+def check_codetrace(html_path: Path) -> dict:
     text = html_path.read_text(encoding="utf-8")
     errors: list[dict] = []
 
@@ -53,13 +54,15 @@ def check_playgo(html_path: Path) -> dict:
         if "pointerdown" not in js:
             fail("MOBILE_TOUCH", "Scrubber/resizer missing Pointer Events.", "Use pointerdown/pointermove/pointerup with setPointerCapture.")
 
-    # 2. Anti-AI-Slop & Design Contract checks (DESIGN.md)
+    # 2. Anti-AI-Slop & Frosted Glass Studio Design Contract checks (DESIGN.md)
     if "#4ade80" in text.lower():
         fail("SLOP_PALETTE", "Legacy acid-green (#4ade80) found.", "Use DESIGN.md cobalt-teal (--accent: #2dd4bf) and var(--accent).")
     if "pulsedot" in text.lower():
         fail("SLOP_PULSE_DOT", "Pulsing brand status dot (pulseDot) found.", "Keep the static SVG .brand-mark logo per DESIGN.md.")
     if "family=inter:" in text.lower():
         fail("SLOP_FONT", "Default Inter font link found.", "Use Plus Jakarta Sans + JetBrains Mono per DESIGN.md.")
+    if "backdrop-filter" not in text.lower():
+        fail("DESIGN_GLASS", "Missing backdrop-filter glass surfaces.", "Preserve Frosted Glass Studio surfaces and @supports fallback per DESIGN.md.")
 
     # 3. Accessibility & Responsive checks
     if "<h1" not in text.lower():
@@ -95,7 +98,7 @@ def main() -> int:
     if not target.exists():
         print(f"ERROR: File not found: {target}", file=sys.stderr)
         return 1
-    report = check_playgo(target)
+    report = check_codetrace(target)
     print(json.dumps(report, indent=2))
     return 0 if report["verdict"] == "PASS" else 1
 

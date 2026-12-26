@@ -1,16 +1,16 @@
-# Installs scripts/playgo_gate.py as a local Git pre-commit hook on Windows
+# Installs scripts/codetrace_gate.py as a local Git pre-commit hook on Windows
 $ErrorActionPreference = "Stop"
 $hookDir = ".git/hooks"
 if (-not (Test-Path $hookDir)) {
-    Write-Error "Run this from the root of your axljohn-playgo Git repository."
+    Write-Error "Run this from the root of your codetrace Git repository."
     exit 1
 }
 
 $hookPath = Join-Path $hookDir "pre-commit"
 $hookContent = @"
 #!/bin/sh
-echo "Running PlayGo quality & anti-slop gate..."
-python scripts/playgo_gate.py index.html || python3 scripts/playgo_gate.py index.html
+echo "Running CodeTrace quality & anti-slop gate..."
+python scripts/codetrace_gate.py index.html || python3 scripts/codetrace_gate.py index.html
 "@
 
 Set-Content -Path $hookPath -Value $hookContent -NoNewline -Encoding Ascii
