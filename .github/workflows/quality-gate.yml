@@ -1,4 +1,4 @@
-name: PlayGo Quality & Anti-Slop Gate
+name: CodeTrace Quality & Anti-Slop Gate
 
 on:
   push:
@@ -24,8 +24,8 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Run deterministic PlayGo gate (syntax, a11y, anti-slop, regression IDs)
-        run: python3 scripts/playgo_gate.py index.html
+      - name: Run deterministic CodeTrace gate (syntax, a11y, glass contract, regression IDs)
+        run: python3 scripts/codetrace_gate.py index.html
 
       - name: Run Impeccable anti-slop SARIF scan (advisory)
         continue-on-error: true
