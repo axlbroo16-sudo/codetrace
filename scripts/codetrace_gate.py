@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zero-dependency quality & anti-slop gate for codetrace (CodeTrace).
+"""Zero-dependency quality & unslop gate for codetrace (CodeTrace).
 
 Runs in <1s locally (Windows/Mac/Linux), in Git pre-commit hooks, and in GitHub Actions.
 Exit code 0 = PASS, Exit code 1 = FAIL (blocks commit/deploy with root-cause fix hints).
@@ -54,15 +54,36 @@ def check_codetrace(html_path: Path) -> dict:
         if "pointerdown" not in js:
             fail("MOBILE_TOUCH", "Scrubber/resizer missing Pointer Events.", "Use pointerdown/pointermove/pointerup with setPointerCapture.")
 
-    # 2. Anti-AI-Slop & Frosted Glass Studio Design Contract checks (DESIGN.md)
+    # 2. Legacy anti-slop & Unslopped Design Contract checks (DESIGN.md)
     if "#4ade80" in text.lower():
-        fail("SLOP_PALETTE", "Legacy acid-green (#4ade80) found.", "Use DESIGN.md cobalt-teal (--accent: #2dd4bf) and var(--accent).")
+        fail("SLOP_PALETTE", "Legacy acid-green (#4ade80) found.", "Use DESIGN.md signal accent (#2dd4bf dark / #0f766e light) or toned semantic positive colors.")
     if "pulsedot" in text.lower():
         fail("SLOP_PULSE_DOT", "Pulsing brand status dot (pulseDot) found.", "Keep the static SVG .brand-mark logo per DESIGN.md.")
     if "family=inter:" in text.lower():
         fail("SLOP_FONT", "Default Inter font link found.", "Use Plus Jakarta Sans + JetBrains Mono per DESIGN.md.")
-    if "backdrop-filter" not in text.lower():
-        fail("DESIGN_GLASS", "Missing backdrop-filter glass surfaces.", "Preserve Frosted Glass Studio surfaces and @supports fallback per DESIGN.md.")
+    if "📌" in text:
+        fail("UNSLOP_EMOJI", "Pinned emoji (📌) found in HTML.", "Replace emoji icons with 16px stroke-1.5 SVG line icons per DESIGN.md.")
+
+    # Scope CSS unslop checks strictly to <style>...</style> so embedded example code never false-positives
+    style_blocks = re.findall(r"<style\b[^>]*>([\s\S]*?)</style>", text, flags=re.IGNORECASE)
+    if not style_blocks:
+        fail("MISSING_STYLE", "No <style> block found.", "Restore the main application <style> block.")
+    else:
+        css = re.sub(r"/\*[\s\S]*?\*/", "", "\n".join(style_blocks))
+        if re.search(r"backdrop-filter", css, flags=re.IGNORECASE):
+            fail("UNSLOP_BACKDROP", "Found backdrop-filter inside <style>.", "Use flat tinted neutral surface steps and hairlines instead of blur/glassmorphism per DESIGN.md.")
+        if re.search(r"radial-gradient", css, flags=re.IGNORECASE):
+            fail("UNSLOP_GRADIENT", "Found radial-gradient inside <style>.", "Remove radial washes/blobs and use flat neutral surfaces per DESIGN.md.")
+        if re.search(r"transition:\s*all", css, flags=re.IGNORECASE):
+            fail("UNSLOP_TRANSITION_ALL", "Found transition: all inside <style>.", "Transition explicit properties only (color, background-color, border-color, opacity, transform).")
+        if re.search(r"text-transform:\s*uppercase", css, flags=re.IGNORECASE):
+            fail("UNSLOP_UPPERCASE", "Found text-transform: uppercase inside <style>.", "Use sentence case everywhere per DESIGN.md.")
+        if re.search(r"font-weight:\s*[789]00", css, flags=re.IGNORECASE):
+            fail("UNSLOP_WEIGHT", "Found font-weight 700/800/900 inside <style>.", "Use weights 400-600 only per DESIGN.md.")
+        if re.search(r"font-style:\s*italic", css, flags=re.IGNORECASE):
+            fail("UNSLOP_ITALIC", "Found font-style: italic inside <style>.", "Remove italic emphasis per DESIGN.md.")
+        if not re.search(r"tabular-nums", css, flags=re.IGNORECASE):
+            fail("UNSLOP_TABULAR", "Missing tabular-nums inside <style>.", "Apply font-variant-numeric: tabular-nums to metrics, counters, and line numbers per DESIGN.md.")
 
     # 3. Accessibility & Responsive checks
     if "<h1" not in text.lower():

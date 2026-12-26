@@ -1,51 +1,89 @@
-# CodeTrace (`codetrace`) — Frosted Studio Glass Design System Contract
+# CodeTrace (`codetrace`) — Unslopped Design System Contract
 
-This document is the single source of truth for visual design, glass elevation layers, typography, contrast, layout hierarchy, and anti-slop rules in `codetrace`. Any AI agent or contributor editing `index.html` MUST preserve these tokens and pass `python3 scripts/codetrace_gate.py index.html`.
+This document is the single source of truth for visual direction, color ramps, spacing, typography, iconography, motion, accessibility, and automated anti-slop rules in `codetrace`. Any contributor or agent editing `index.html` MUST preserve these tokens and pass `python scripts/codetrace_gate.py index.html`.
 
-## 1. Visual Direction
-- **Identity:** Frosted Glass Dev Studio — calm, high-legibility floating glass windows over a subtle atmospheric studio backdrop (never generic neon-green hacker UI or garish decorative blobs).
-- **Signature Mark:** Static geometric SVG trace-node icon (`.brand-mark`). Never use pulsing status dots (`pulseDot`).
-- **Layout Architecture:**
-  - Floating glass top toolbar (`header.toolbar`): Brand + grouped Language/Example capsule (left), `Simple Words | Technical` pill toggle (center), `Quiz`, `Present`, Theme, `?`, and `Run` (right).
-  - Contextual panel controls: `#editToggleBtn` lives in the **Code Panel header**; `.zoom-control` (`#zoomSlider`) lives in the **Visualizer header** alongside `#vizTabs`.
-  - Segmented visualizer tabs (`#vizTabs`): `Overview`, `Data Stage`, `Line Guide`, and `Console` (auto-hidden outside `JavaApplication18`). The live Scope card sits first in `Overview` so data structures are immediately visible above the fold.
-  - Floating glass playback dock (`footer.playback-bar`) with crisp SVG transport icons.
+## 1. Unslop Direction
+- **Product:** Step-by-step code tracer for Java, JavaScript, and Python learners.
+- **Character:** Exact, calm, tactile.
+- **World:** Bench oscilloscope in dark graphite; archival graph notebook in light warm paper.
+- **Moments:** Live execution stage plus the synchronized active-line rail and timeline scrubber.
+- **Signature:** Tactile monospace keycaps and a 2px signal trace bar.
 
-## 2. Frosted Glass Layers & Color Tokens (WCAG AA >= 4.5:1)
-- **Atmospheric Backdrop (`.app-shell::before`):** Fixed radial ambient washes + subtle 24px micro-dot grid so glass surfaces refract soft depth without cluttering content.
-- **Glass Elevation:** Use `backdrop-filter: blur(var(--glass-blur)) saturate(155%)` (with `-webkit-backdrop-filter` and `--glass-blur-heavy: 24px` for floating bars/modals) plus top-edge specular highlight `inset 0 1px 0 var(--glass-specular)`.
-- **Fallback:** Always maintain `@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))` with opaque dark/light surface tokens.
+Keep the chrome quiet so color and attention stay on the execution stage, current line, and live data mutations.
 
-### Dark Glass Studio (Default)
-| Role | Token | Value |
+## 2. Color Ramps & Tokens (WCAG AA >= 4.5:1)
+Use a single neutral ramp per theme, three text roles (primary, secondary, muted), quiet hairlines (`primary text` at 8% opacity), and one teal signal accent. Never tint app surfaces into loud colors, and never spread hue gradients, glows, colored shadows, radial washes, or decorative blobs across the chrome.
+
+### Dark Graphite (Default)
+| Role | Token Value | Notes |
 | :--- | :--- | :--- |
-| App Base | `--bg-app` | `#0b0f17` |
-| Floating Bar / Dock | `--glass-bar` | `rgba(14, 20, 31, 0.72)` |
-| Split Panel / Code | `--glass-panel`, `--glass-code` | `rgba(16, 23, 36, 0.62)`, `rgba(12, 17, 27, 0.74)` |
-| Cards / Elevated / Hover | `--glass-card`, `--glass-elevated`, `--glass-hover` | `rgba(20, 28, 44, 0.62)`, `rgba(255, 255, 255, 0.055)`, `rgba(255, 255, 255, 0.105)` |
-| Borders / Specular | `--glass-border`, `--glass-border-strong`, `--glass-specular` | `rgba(255,255,255,0.10)`, `rgba(255,255,255,0.17)`, `rgba(255,255,255,0.12)` |
-| Text (Primary / Secondary / Muted) | `--text-primary`, `--text-secondary`, `--text-muted` | `#f1f5f9`, `#cbd5e1`, `#94a3b8` |
-| Primary Accent (Cobalt-Teal) | `--accent`, `--accent-text` | `#2dd4bf`, `#042f2e` |
-| Semantic (Info / Warn / Danger) | `--info`, `--warn`, `--danger` | `#38bdf8`, `#fbbf24`, `#fb7185` |
+| Deepest surface (rail, header/dock) | `#0f0f10` | Recessed instrument frame |
+| Page background | `#141415` | Calm neutral canvas |
+| Card / panel | `#19191b` | Flat surface step, no blur |
+| Raised (active row, input, keycap) | `#232325` | Quiet elevation step |
+| Hairline border | `rgba(237, 237, 237, 0.08)` | Primary text at 8% opacity |
+| Text (primary / secondary / muted) | `#ededed` / `#a1a1a6` / `#85858b` | Three roles only |
+| Primary CTA (fill / text) | `#ededed` / `#0f0f10` | High-contrast neutral action |
+| Signal accent | `#2dd4bf` | Active trace, selection, focus ring (use dark text on fill) |
 
-### Light Frosted Studio (`[data-theme="light"]`)
-| Role | Token | Value |
+### Light Warm Paper (`[data-theme="light"]`)
+| Role | Token Value | Notes |
 | :--- | :--- | :--- |
-| App Base | `--bg-app` | `#e9eff6` |
-| Floating Bar / Panel / Code | `--glass-bar`, `--glass-panel`, `--glass-code` | `rgba(255,255,255,0.74)`, `rgba(255,255,255,0.70)`, `rgba(255,255,255,0.86)` |
-| Text (Primary / Secondary / Muted) | `--text-primary`, `--text-secondary`, `--text-muted` | `#0f172a`, `#334155`, `#475569` |
-| Primary Accent (Forest-Teal) | `--accent`, `--accent-text` | `#0f766e`, `#ffffff` |
-| Semantic (Info / Warn / Danger) | `--info`, `--warn`, `--danger` | `#1d4ed8`, `#b45309`, `#be123c` |
+| Deepest surface (rail, header/dock) | `#f1ece2` | Recessed archival margin |
+| Page background | `#f7f4ee` | Warm graph-notebook paper |
+| Card / panel | `#fdfbf7` | Flat paper sheet, soft neutral shadow only when needed |
+| Raised (active row, input, keycap) | `#efe9df` | Quiet elevation step |
+| Hairline border | `rgba(31, 27, 22, 0.08)` | Primary text at 8% opacity |
+| Text (primary / secondary / muted) | `#1f1b16` / `#5e554a` / `#6e6559` | Three roles only |
+| Primary CTA (fill / text) | `#1f1b16` / `#fdfbf7` | High-contrast ink action |
+| Signal accent | `#0f766e` | Active trace, selection, focus ring (use `#fdfbf7` text on fill) |
 
-## 3. Typography & Hierarchy
-- **UI Sans:** `Plus Jakarta Sans` (never fall back to `Inter` as primary face).
-- **Code & Metrics:** `JetBrains Mono`.
-- **Semantic Landmarks:** Exactly one `<h1>` (`CodeTrace`), `<h2>` for Scope & Module cards, `<h3>` for Console & sub-sections.
+### Semantic Status Colors
+Keep semantic colors toned to sit quietly inside each ramp and strictly for meaning (never decorative):
+- **Positive:** `#4cc38a` on dark / `#16a34a` on light (never legacy acid green `#4ade80`).
+- **Negative / error:** `#e5484d` on dark / `#dc2626` on light.
+- **Depth:** On dark, rely on surface steps and hairlines (plus optional `inset 0 1px 0 rgba(255, 255, 255, 0.12)` top edge highlight). On light, keep shadows neutral, soft, and small (`0 1px 2px rgba(0, 0, 0, 0.05)`).
 
-## 4. Interaction, Accessibility & Mobile Rules
-- **Pointer Events:** Timeline scrubber (`#scrubberWrap`) and split resizer (`#resizer`) MUST use Pointer Events (`pointerdown`/`pointermove`/`pointerup`) with `touch-action: none` for touchscreens.
-- **Reduced Motion:** Always include `@media (prefers-reduced-motion: reduce)`.
-- **Focus States:** Always include `:focus-visible` outlines using `var(--accent)`.
-- **Viewport:** Use `100dvh` with `100vh` fallback so mobile browser chrome never clips the playback dock.
-- **Responsive Mobile (`<= 900px`):** Edge-to-edge layout (removing floating outer margins) with segmented Code/Visualizer tabs and touch targets >= 38px.
-- **Security:** Escape all dynamic user-entered strings via `escapeHtml()`. Never use `alert()`, `confirm()`, or `prompt()`.
+## 3. Spacing, Layout & Nested Radii
+- **4px spacing scale:** `4, 8, 12, 16, 20, 24, 32, 40, 48, 64` px. A 2px nudge is allowed only inside compact controls.
+- **Padding by density:** Compact panels and sidebars `16px`, cards `20–24px`, page edges `24–32px`. Row heights `32px` compact, `36px` default, `40–44px` touch.
+- **Nested radii (`4 / 6 / 8 / 12px`):** Inner radius equals outer radius minus padding, never below `4px`.
+  - Keycaps, tags, compact chips: `4px` or `6px`
+  - Controls, rows, inputs, buttons: `8px`
+  - Cards and split panels: `12px`
+- **Layout architecture:**
+  - Top toolbar (`header.toolbar`): Brand mark + wordmark and grouped Language/Example selector (left), `Simple words | Technical` toggle (center), `Quiz`, `Present`, Theme, `?`, and `Run` (right).
+  - Code panel header: `#editToggleBtn` and copy action (`#copyCodeBtn`).
+  - Visualizer header: `#vizTabs` (`Overview`, `Data stage`, `Line guide`, `Console` for `JavaApplication18`) alongside `.zoom-control` (`#zoomSlider`).
+  - Live Scope card sits first in `Overview` so data structures appear above the fold.
+  - Bottom playback dock (`footer.playback-bar`) with uniform SVG transport icons and scrubber (`#scrubberWrap`).
+
+## 4. Typography, Copy & Iconography
+- **UI sans:** `Plus Jakarta Sans` (never fall back to `Inter` as primary face).
+- **Code, metrics & keycaps:** `JetBrains Mono`.
+- **Weights:** `400` and `500` by default, `600` at most for rare emphasis. Never use `700`, `800`, or `900`. Hierarchy comes from size and color, not heavy weight.
+- **Case & style:** Sentence case everywhere. Zero `text-transform: uppercase` tracked labels and zero `font-style: italic` for emphasis. Small text never uses negative letter spacing.
+- **Figures:** Always set `font-variant-numeric: tabular-nums` on line numbers, step counters, metrics, indices, and timers so values stay aligned while stepping.
+- **Semantic landmarks:** Exactly one `<h1>` (`CodeTrace`), `<h2>` for Scope & Module cards, `<h3>` for Console and sub-sections.
+- **Copy tone:** Plain, exact, calm. Zero exclamation marks in interface text, no trailing periods on labels/buttons/captions, no hype words, no decorative greeting headlines.
+- **Icon set:** Single uniform `16px` stroke-`1.5` line icon set (Lucide-style SVGs) inheriting secondary or muted text color. Align icons in one column with a fixed `8px` gap to labels. Zero emojis (`📌`, etc.) anywhere in UI chrome or labels.
+
+## 5. Motion, Anti-Slop Locks & Performance
+- **Banned styles & effects:** Zero glows, zero hue or `radial-gradient` fills, zero decorative blobs or ambient washes, zero `backdrop-filter` blur/glassmorphism, zero emojis, zero exclamation marks in UI copy, zero `transition: all`, zero `hover:scale`, and zero looping animations (`pulseDot`, shimmer, breathing glows).
+- **Easing & durations:** One curve, `cubic-bezier(0.22, 1, 0.36, 1)`.
+  - Hover, press, toggles: `120–180ms` (press scale `0.97–0.98`)
+  - Popovers, menus, modals: `160–220ms`
+  - Entrances and panel reveals: `300–500ms` (rise `6–12px`)
+- **Compositor-only transitions:** Explicitly transition only `color`, `background-color`, `border-color`, `opacity`, and `transform`. Never animate layout properties (`width`, `height`, `top`, `left`, margins) or large blurs. Use GPU `translate3d` for animated pointer badges.
+
+## 6. Interaction, Accessibility & Mobile Rules
+- **Pointer events:** Timeline scrubber (`#scrubberWrap`) and split resizer (`#resizer`) MUST use Pointer Events (`pointerdown` / `pointermove` / `pointerup`) with `touch-action: none` for touchscreens.
+- **Reduced motion:** Always include `@media (prefers-reduced-motion: reduce)`.
+- **Focus visibility:** Always include `:focus-visible` outlines using the theme accent (`#2dd4bf` dark / `#0f766e` light).
+- **Viewport:** Use `100dvh` with a `100vh` fallback so mobile browser chrome never clips the playback dock.
+- **Responsive mobile (`<= 900px`):** Edge-to-edge layout with segmented Code/Visualizer tabs, a non-clipping 2-row playback bar, and touch targets `>= 38px`.
+- **Security:** Escape all dynamic user-entered strings via `escapeHtml()`. Never call `alert()`, `confirm()`, or `prompt()`.
+
+## 7. Automated Enforcement & Attribution
+- Run `python scripts/codetrace_gate.py index.html` before committing or deploying. It enforces JS syntax (`node --check`), accessibility rules, required unique DOM IDs, legacy anti-slop regressions, and `<style>`-scoped unslop rules (`backdrop-filter`, `radial-gradient`, `transition: all`, `text-transform: uppercase`, `font-weight: 700/800/900`, `font-style: italic`, `tabular-nums`, and banned `📌` emoji).
+- Design system methodology adapted from [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), licensed under CC BY 4.0.
