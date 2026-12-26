@@ -18,8 +18,79 @@ REQUIRED_IDS = [
     "langSelect", "exampleSelect", "runBtn", "codeViewer", "codeTextarea",
     "scrubberWrap", "playPauseBtn", "themeToggleBtn", "shortcutsModal",
     "copyCodeBtn", "algoControlsBar", "metricsStrip",
-    "vizTabs", "editToggleBtn", "zoomSlider",
+    "vizTabs", "editToggleBtn",
 ]
+
+TEAL_HEX_RE = re.compile(r"(?:#|%23)(?:2dd4bf|0f766e)\b", re.IGNORECASE)
+TEAL_RGBA_RE = re.compile(
+    r"rgba?\(\s*(?:45\s*(?:,\s*|\s+)212\s*(?:,\s*|\s+)191|15\s*(?:,\s*|\s+)118\s*(?:,\s*|\s+)110)\b",
+    re.IGNORECASE,
+)
+MANUAL_ZOOM_RE = re.compile(r"\b(?:zoom-control|zoomSlider|zoomValue|applyZoom)\b")
+
+SHADOW_DECL_RE = re.compile(
+    r"(?<![\w-])(?:(?:-webkit-)?box-shadow|text-shadow|--[\w-]*(?:shadow|glow)[\w-]*)\s*:\s*([^;{}]+)",
+    re.IGNORECASE,
+)
+FILTER_DECL_RE = re.compile(r"(?<![\w-])filter\s*:\s*([^;{}]+)", re.IGNORECASE)
+RGBA_RE = re.compile(
+    r"rgba?\(\s*(\d{1,3})\s*(?:,\s*|\s+)(\d{1,3})\s*(?:,\s*|\s+)(\d{1,3})\b",
+    re.IGNORECASE,
+)
+HEX_RE = re.compile(r"#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})(?![0-9a-f])", re.IGNORECASE)
+HSLA_RE = re.compile(
+    r"hsla?\(\s*[\d.]+\s*(?:deg|rad|grad|turn)?\s*(?:,\s*|\s+)([\d.]+)%",
+    re.IGNORECASE,
+)
+OKLCH_RE = re.compile(r"oklch\(\s*[\d.]+%?\s+([\d.]+)", re.IGNORECASE)
+NAMED_HUES_RE = re.compile(
+    r"\b(?:cyan|aqua|teal|turquoise|lime|green|emerald|blue|indigo|violet|purple|"
+    r"magenta|fuchsia|pink|rose|red|orange|amber|yellow|gold|coral|crimson|"
+    r"deepskyblue|dodgerblue|springgreen|chartreuse)\b",
+    re.IGNORECASE,
+)
+COLORED_SHADOW_VAR_RE = re.compile(
+    r"var\(\s*--(?:info|warn|danger|positive|tok-[\w-]+|[\w-]*(?:glow|neon)[\w-]*)\b",
+    re.IGNORECASE,
+)
+
+
+def _hex_to_rgb(hex_str: str) -> tuple[int, int, int]:
+    if len(hex_str) in (3, 4):
+        return (int(hex_str[0] * 2, 16), int(hex_str[1] * 2, 16), int(hex_str[2] * 2, 16))
+    return (int(hex_str[0:2], 16), int(hex_str[2:4], 16), int(hex_str[4:6], 16))
+
+
+def _has_colored_shadow_value(val: str) -> bool:
+    for match in RGBA_RE.finditer(val):
+        r, g, b = map(int, match.groups())
+        if max(r, g, b) - min(r, g, b) > 16:
+            return True
+    for match in HEX_RE.finditer(val):
+        r, g, b = _hex_to_rgb(match.group(1))
+        if max(r, g, b) - min(r, g, b) > 16:
+            return True
+    for match in HSLA_RE.finditer(val):
+        if float(match.group(1)) > 10.0:
+            return True
+    for match in OKLCH_RE.finditer(val):
+        if float(match.group(1)) > 0.02:
+            return True
+    if NAMED_HUES_RE.search(val) or COLORED_SHADOW_VAR_RE.search(val):
+        return True
+    return False
+
+
+def _find_colored_shadows(css: str) -> list[str]:
+    hits: list[str] = []
+    for match in SHADOW_DECL_RE.finditer(css):
+        if _has_colored_shadow_value(match.group(1)):
+            hits.append(match.group(0).strip())
+    for match in FILTER_DECL_RE.finditer(css):
+        val = match.group(1)
+        if "drop-shadow" in val.lower() and _has_colored_shadow_value(val):
+            hits.append(match.group(0).strip())
+    return hits
 
 def check_codetrace(html_path: Path) -> dict:
     text = html_path.read_text(encoding="utf-8")
@@ -56,7 +127,7 @@ def check_codetrace(html_path: Path) -> dict:
 
     # 2. Legacy anti-slop & Unslopped Design Contract checks (DESIGN.md)
     if "#4ade80" in text.lower():
-        fail("SLOP_PALETTE", "Legacy acid-green (#4ade80) found.", "Use DESIGN.md signal accent (#2dd4bf dark / #0f766e light) or toned semantic positive colors.")
+        fail("SLOP_PALETTE", "Legacy acid-green (#4ade80) found.", "Use DESIGN.md monochrome black & white neutral tokens or restrained semantic status colors.")
     if "pulsedot" in text.lower():
         fail("SLOP_PULSE_DOT", "Pulsing brand status dot (pulseDot) found.", "Keep the static SVG .brand-mark logo per DESIGN.md.")
     if "family=inter:" in text.lower():
@@ -64,12 +135,24 @@ def check_codetrace(html_path: Path) -> dict:
     if "📌" in text:
         fail("UNSLOP_EMOJI", "Pinned emoji (📌) found in HTML.", "Replace emoji icons with 16px stroke-1.5 SVG line icons per DESIGN.md.")
 
+    zoom_hit = MANUAL_ZOOM_RE.search(text)
+    if zoom_hit:
+        fail(
+            "UNSLOP_MANUAL_ZOOM",
+            f"Removed manual zoom artifact ({zoom_hit.group(0)}) found.",
+            "Remove .zoom-control, zoomSlider, zoomValue, and applyZoom(); use automatic stage fitting instead.",
+        )
+
+    teal_hit = TEAL_HEX_RE.search(text)
+
     # Scope CSS unslop checks strictly to <style>...</style> so embedded example code never false-positives
     style_blocks = re.findall(r"<style\b[^>]*>([\s\S]*?)</style>", text, flags=re.IGNORECASE)
     if not style_blocks:
         fail("MISSING_STYLE", "No <style> block found.", "Restore the main application <style> block.")
     else:
         css = re.sub(r"/\*[\s\S]*?\*/", "", "\n".join(style_blocks))
+        if not teal_hit:
+            teal_hit = TEAL_RGBA_RE.search(css)
         if re.search(r"backdrop-filter", css, flags=re.IGNORECASE):
             fail("UNSLOP_BACKDROP", "Found backdrop-filter inside <style>.", "Use flat tinted neutral surface steps and hairlines instead of blur/glassmorphism per DESIGN.md.")
         if re.search(r"radial-gradient", css, flags=re.IGNORECASE):
@@ -84,6 +167,20 @@ def check_codetrace(html_path: Path) -> dict:
             fail("UNSLOP_ITALIC", "Found font-style: italic inside <style>.", "Remove italic emphasis per DESIGN.md.")
         if not re.search(r"tabular-nums", css, flags=re.IGNORECASE):
             fail("UNSLOP_TABULAR", "Missing tabular-nums inside <style>.", "Apply font-variant-numeric: tabular-nums to metrics, counters, and line numbers per DESIGN.md.")
+        colored_shadows = _find_colored_shadows(css)
+        if colored_shadows:
+            fail(
+                "UNSLOP_COLORED_SHADOW",
+                f"Found colored/glowing shadow inside <style>: {colored_shadows[0][:120]}",
+                "Use neutral grayscale/black/white elevation shadows or top-edge inset highlights only per DESIGN.md.",
+            )
+
+    if teal_hit:
+        fail(
+            "UNSLOP_TEAL_ACCENT",
+            f"Legacy teal accent ({teal_hit.group(0)}) found.",
+            "Use DESIGN.md monochrome black & white accent tokens (#ffffff dark / #09090b light) with zero teal or neon.",
+        )
 
     # 3. Accessibility & Responsive checks
     if "<h1" not in text.lower():
