@@ -44,10 +44,10 @@ Use a single neutral grayscale ramp per theme, three text roles (primary, second
 | Active monochrome signal | `--accent` / `--accent-text` | `#09090b` / `#ffffff` | Trace bar, active node, scrubber, focus ring |
 | Playhead band / edge / module wash | `--playhead-bg` / `-edge` / `--module-bg` | `rgba(9, 9, 11, 0.06)` / `0.08` / `0.025` | Neutral luminance highlight |
 
-### Monochrome Syntax Tokens & Structural State Differentiation
-Code syntax uses luminance tiers and weights `400–600` (zero rainbow hues, zero italic), all passing `>= 4.5:1` on both `--bg-code` and the active `--playhead-bg` band:
-- **Dark:** base `#d4d4d8` (400), `--tok-kw: #ffffff` (600), `--tok-num: #f4f4f5` (500), `--tok-type: #e4e4e7` (500), `--tok-str: #a1a1aa` (400), `--tok-com: #85858f` (400).
-- **Light:** base `#27272a` (400), `--tok-kw: #09090b` (600), `--tok-num: #09090b` (500), `--tok-type: #18181b` (500), `--tok-str: #52525b` (400), `--tok-com: #666670` (400).
+### Full-Color Syntax Tokens (Left Code Panel & Right Visualizer Panel)
+While outer navigation chrome stays calm and monochrome, the left-side code panel (`#leftPanel` — both Viewing and live Edit modes), inline code previews, and right-side visualizer code values (scope title, step caption, watchlist pills, variable cards, diff pills, metrics, parallel arrays, nodes/pointers, and line-guide token chips) share a unified full-color **Dark** / **Light** syntax palette (weights `400–600`, zero italic; the live editor overlay keeps uniform `font-weight: 400` across tokens so `<pre>` and `<textarea>` characters never drift horizontally):
+- **Dark (`--bg-editor: #09090b`, gutter `#0d0d10`):** base `#c5d1de`, `--tok-kw: #d9823b` (keywords & primitives), `--tok-type: #5cc4d0` (classes/types), `--tok-fn: #ffd07a` (methods/calls), `--tok-const: #be95d6` (constants/members), `--tok-str: #84b970` (strings/chars), `--tok-esc: #f09c52` (escapes), `--tok-num: #78b0de` (numbers), `--tok-op: #e88484` (operators), `--tok-ann: #dcd656` (annotations/doc tags), `--tok-com: #7d8590` (comments), `--tok-doc: #74ad68` (Javadoc), `--tok-err: #f46b6b` (syntax diagnostics).
+- **Light (`--bg-editor: #ffffff`, gutter `#f4f4f6`):** base `#1e293b`, `--tok-kw: #0033b3`, `--tok-type: #00627a`, `--tok-fn: #7a4b00`, `--tok-const: #7b2cbf`, `--tok-str: #067d17`, `--tok-esc: #b35900`, `--tok-num: #1750eb`, `--tok-op: #b42318`, `--tok-ann: #8a6d00`, `--tok-com: #6b7280`, `--tok-doc: #3d7a3a`, `--tok-err: #d92d20`.
 - **Structural states (pure B&W contrast):**
   - Primary active states (active node, primary pointer pill, `ACTIVE` chip, `Editing` badge, active walkthrough index): inverted solid fill (`--accent` bg / `--accent-text` ink, weight `600`).
   - Secondary states (`.ptr-pill.secondary`, `.arr-cell.active-col`, active tabs): raised surface with solid `--border-strong` or `--accent-border`.
@@ -71,14 +71,14 @@ Reserve muted semantic cues strictly for functional pass/fail meaning in quiz fe
 - **Layout architecture:**
   - Top toolbar (`header.toolbar`): Monochrome brand mark + wordmark and grouped Language/Example selector (left), `Simple words | Technical` toggle (center), `Quiz`, `Present`, Theme, `?`, and `Run` (right).
   - Code panel header: `#editToggleBtn`, `#copyCodeBtn`, isolate-module toggle, and viewing/editing mode badge.
-  - Left code viewer (`#codeViewer`): Centered scroll-wheel track using `--code-wheel-pad` top/bottom padding, Viewing-mode alpha-only linear `mask-image` edge fade (disabled in Edit mode / `#codeTextarea`), GPU-composited `.code-playhead` band + 2px left trace bar, and `.is-playing` non-active line dimming (`opacity: 0.48`).
+  - Left code viewer (`#codeViewer`) & live editor (`#codeEditorWrap`): Centered scroll-wheel track using `--code-wheel-pad` top/bottom padding, Viewing-mode alpha-only linear `mask-image` edge fade (disabled in Edit mode / `#codeTextarea`), GPU-composited `.code-playhead` band + 2px left trace bar, and `.is-playing` non-active line dimming (`opacity: 0.48`). Edit mode renders a scroll-synced full-color FlatLaf `<pre><code>` overlay beneath a transparent `#codeTextarea`, active-line band, dotted indent guides, 80-column margin guide, matching bracket highlights, caret-anchored autocomplete & snippet popup (`#acPopup`), gutter error dots, and live status bar (`#editorStatusBar`).
   - Visualizer header: `#vizTabs` (`Overview`, `Data stage`, `Line guide`, `Console` for `JavaApplication18`) with **Automatic Stage Fitting** (no manual zoom slider — `#vizZoomStage` remains at natural 100% crisp text while `.ll-canvas` and `.parallel-table` auto-fit container width without empty vertical gaps).
   - Live Scope card sits first in `Overview` so data structures appear above the fold.
   - Bottom playback dock (`footer.playback-bar`) with inverted primary play button, uniform SVG transport icons, monochrome scrubber (`#scrubberWrap`), and speed slider.
 
 ## 4. Typography, Copy & Iconography
 - **UI sans:** `Plus Jakarta Sans` (never fall back to `Inter` as primary face).
-- **Code, metrics & keycaps:** `JetBrains Mono`.
+- **Code, metrics & keycaps:** `JetBrains Mono` (with `Consolas` fallback).
 - **Weights:** `400` and `500` by default, `600` at most for rare emphasis. Never use `700`, `800`, or `900`. Hierarchy comes from size, luminance, and border structure, not heavy weight.
 - **Case & style:** Sentence case everywhere. Zero `text-transform: uppercase` tracked labels and zero `font-style: italic` for emphasis. Small text never uses negative letter spacing.
 - **Figures:** Always set `font-variant-numeric: tabular-nums` on line numbers, step counters, metrics, indices, and timers so values stay aligned while stepping.

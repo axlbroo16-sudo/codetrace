@@ -78,13 +78,35 @@
       --playhead-edge: rgba(255, 255, 255, 0.07);
       --module-bg: rgba(255, 255, 255, 0.03);
 
-      /* Monochrome Luminance Syntax Tokens (weights 400-600, zero italic) */
-      --code-base: #d4d4d8;
-      --tok-kw: #ffffff;
-      --tok-type: #e4e4e7;
-      --tok-str: #a1a1aa;
-      --tok-num: #f4f4f5;
-      --tok-com: #85858f;
+      /* Deep Dark Carbon Editor & Vivid FlatLaf Dark Syntax Tokens (weights 400-600, zero italic) */
+      --bg-editor: #09090b;
+      --bg-editor-gutter: #0d0d10;
+      --editor-border: rgba(255, 255, 255, 0.08);
+      --editor-active-line: #151519;
+      --editor-selection: rgba(56, 108, 196, 0.42);
+      --editor-caret: #f4f4f5;
+      --editor-bracket-bg: rgba(120, 176, 222, 0.22);
+      --editor-bracket-border: rgba(120, 176, 222, 0.65);
+      --editor-indent-guide: rgba(169, 183, 198, 0.14);
+      --editor-margin-guide: rgba(207, 138, 141, 0.20);
+
+      --code-base: #c5d1de;
+      --tok-kw: #d9823b;
+      --tok-type: #5cc4d0;
+      --tok-fn: #ffd07a;
+      --tok-const: #be95d6;
+      --tok-str: #84b970;
+      --tok-esc: #f09c52;
+      --tok-num: #78b0de;
+      --tok-op: #e88484;
+      --tok-ann: #dcd656;
+      --tok-com: #7d8590;
+      --tok-doc: #74ad68;
+      --tok-err: #f46b6b;
+
+      --ac-bg: #111114;
+      --ac-border: rgba(255, 255, 255, 0.14);
+      --ac-active-bg: #1d1e24;
 
       /* Nested Radii */
       --r-kbd: 4px;
@@ -94,7 +116,7 @@
 
       /* Typography & Motion */
       --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --font-mono: 'JetBrains Mono', Consolas, ui-monospace, monospace;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --t-fast: 140ms;
       --t-mid: 200ms;
@@ -151,12 +173,35 @@
       --playhead-edge: rgba(9, 9, 11, 0.08);
       --module-bg: rgba(9, 9, 11, 0.025);
 
-      --code-base: #27272a;
-      --tok-kw: #09090b;
-      --tok-type: #18181b;
-      --tok-str: #52525b;
-      --tok-num: #09090b;
-      --tok-com: #666670;
+      /* Crisp FlatLaf Light Editor & Full-Color Syntax Tokens */
+      --bg-editor: #ffffff;
+      --bg-editor-gutter: #f4f4f6;
+      --editor-border: rgba(9, 9, 11, 0.10);
+      --editor-active-line: #f0f4fa;
+      --editor-selection: rgba(23, 80, 235, 0.18);
+      --editor-caret: #09090b;
+      --editor-bracket-bg: rgba(23, 80, 235, 0.14);
+      --editor-bracket-border: rgba(23, 80, 235, 0.48);
+      --editor-indent-guide: rgba(9, 9, 11, 0.10);
+      --editor-margin-guide: rgba(180, 70, 70, 0.22);
+
+      --code-base: #1e293b;
+      --tok-kw: #0033b3;
+      --tok-type: #00627a;
+      --tok-fn: #7a4b00;
+      --tok-const: #7b2cbf;
+      --tok-str: #067d17;
+      --tok-esc: #b35900;
+      --tok-num: #1750eb;
+      --tok-op: #b42318;
+      --tok-ann: #8a6d00;
+      --tok-com: #6b7280;
+      --tok-doc: #3d7a3a;
+      --tok-err: #d92d20;
+
+      --ac-bg: #ffffff;
+      --ac-border: rgba(9, 9, 11, 0.15);
+      --ac-active-bg: #edf2ff;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -653,7 +698,7 @@
     }
     .panel-left {
       width: 46%;
-      background-color: var(--bg-code);
+      background-color: var(--bg-editor);
       border-right: 1px solid var(--border);
     }
     .panel-right {
@@ -891,44 +936,316 @@
     }
     .code-line.active .line-num { color: var(--accent); font-weight: 600; }
     .line-text { white-space: pre; tab-size: 4; }
-    .tok-kw { color: var(--tok-kw); font-weight: 600; }
+    .tok-kw { color: var(--tok-kw); font-weight: 500; }
     .tok-type { color: var(--tok-type); font-weight: 500; }
+    .tok-fn { color: var(--tok-fn); }
+    .tok-const { color: var(--tok-const); }
     .tok-str { color: var(--tok-str); }
-    .tok-num { color: var(--tok-num); font-weight: 500; }
+    .tok-esc { color: var(--tok-esc); font-weight: 500; }
+    .tok-num { color: var(--tok-num); }
+    .tok-op { color: var(--tok-op); }
+    .tok-ann { color: var(--tok-ann); font-weight: 500; }
     .tok-com { color: var(--tok-com); }
+    .tok-doc { color: var(--tok-doc); }
+    .indent-guide {
+      background-image: linear-gradient(to bottom, var(--editor-indent-guide) 50%, transparent 50%);
+      background-size: 1px 4px;
+      background-repeat: repeat-y;
+      background-position: left top;
+    }
+    .editor-bracket-match {
+      background-color: var(--editor-bracket-bg);
+      outline: 1px solid var(--editor-bracket-border);
+      outline-offset: -1px;
+      border-radius: 2px;
+    }
+    .tok-err-span {
+      text-decoration: underline wavy var(--tok-err);
+      text-underline-offset: 2px;
+    }
 
-    .code-editor-wrap { display: none; flex: 1; overflow: hidden; }
+    .code-editor-wrap {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
+      background-color: var(--bg-editor);
+      min-height: 0;
+    }
     .code-editor-wrap.active { display: flex; }
+    .editor-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
     .editor-gutter {
-      width: 48px;
-      min-width: 48px;
-      background-color: var(--bg-chrome);
-      border-right: 1px solid var(--border);
-      padding: 12px 12px 12px 0;
+      width: 52px;
+      min-width: 52px;
+      background-color: var(--bg-editor-gutter);
+      border-right: 1px solid var(--editor-border);
+      padding: 12px 0 48px 0;
       text-align: right;
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
       font-size: 11.5px;
-      line-height: 1.65;
+      line-height: 21px;
       color: var(--text-muted);
       overflow: hidden;
       user-select: none;
     }
-    .code-textarea {
-      flex: 1;
-      background-color: var(--bg-code);
+    .editor-gutter-line {
+      height: 21px;
+      line-height: 21px;
+      padding-right: 12px;
+      position: relative;
+    }
+    .editor-gutter-line.is-active {
       color: var(--text-primary);
-      border: none;
-      outline: none;
-      resize: none;
-      padding: 12px 16px;
+      font-weight: 500;
+    }
+    .editor-gutter-line.has-error {
+      color: var(--tok-err);
+      font-weight: 600;
+    }
+    .editor-gutter-line.has-error::before {
+      content: '';
+      position: absolute;
+      left: 6px;
+      top: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--tok-err);
+    }
+    .editor-stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      min-width: 0;
+      background-color: var(--bg-editor);
+    }
+    .editor-active-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 21px;
+      background-color: var(--editor-active-line);
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform;
+    }
+    .editor-margin-guide {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: calc(16px + 80ch);
+      width: 1px;
+      background-color: var(--editor-margin-guide);
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform;
+    }
+    .editor-highlight,
+    .code-textarea {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      border: 0;
+      padding: 12px 32px 48px 16px;
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
       font-size: 12.5px;
-      line-height: 1.65;
-      white-space: pre;
-      overflow: auto;
+      line-height: 21px;
+      letter-spacing: 0;
+      word-spacing: 0;
       tab-size: 4;
+      white-space: pre;
+      overflow-wrap: normal;
+      box-sizing: border-box;
+    }
+    .editor-highlight {
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+      background: transparent;
+      color: var(--code-base);
+    }
+    .editor-highlight code {
+      font-family: inherit;
+      font-size: inherit;
+      line-height: inherit;
+      letter-spacing: inherit;
+      word-spacing: inherit;
+      tab-size: inherit;
+      display: block;
+    }
+    .editor-highlight .tok-kw,
+    .editor-highlight .tok-type,
+    .editor-highlight .tok-esc,
+    .editor-highlight .tok-ann { font-weight: 400; }
+    .code-textarea {
+      z-index: 2;
+      background-color: transparent;
+      color: transparent;
+      caret-color: var(--editor-caret);
+      resize: none;
+      outline: none;
+      overflow: auto;
+    }
+    .code-textarea::selection {
+      background-color: var(--editor-selection);
+      color: transparent;
+    }
+    .code-textarea::-moz-selection {
+      background-color: var(--editor-selection);
+      color: transparent;
+    }
+
+    /* Autocomplete Popup */
+    .ac-popup {
+      position: absolute;
+      z-index: 30;
+      display: none;
+      min-width: 240px;
+      max-width: min(380px, calc(100% - 16px));
+      background-color: var(--ac-bg);
+      border: 1px solid var(--ac-border);
+      border-radius: var(--r-ctrl);
+      box-shadow: var(--shadow-float);
+      overflow: hidden;
+      flex-direction: column;
+    }
+    .ac-popup.open { display: flex; }
+    .ac-list {
+      max-height: 224px;
+      overflow-y: auto;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .ac-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 8px;
+      border-radius: var(--r-tag);
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-primary);
+      line-height: 1.4;
+      border: 1px solid transparent;
+    }
+    .ac-item:hover,
+    .ac-item.active {
+      background-color: var(--ac-active-bg);
+      border-color: var(--border-strong);
+    }
+    .ac-kind {
+      font-size: 10px;
+      font-weight: 600;
+      min-width: 34px;
+      text-align: center;
+      padding: 1px 4px;
+      border-radius: var(--r-kbd);
+      background-color: var(--bg-raised);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .ac-kind-kw { color: var(--tok-kw); }
+    .ac-kind-type { color: var(--tok-type); }
+    .ac-kind-fn { color: var(--tok-fn); }
+    .ac-kind-const { color: var(--tok-const); }
+    .ac-kind-snip { color: var(--tok-str); }
+    .ac-kind-var { color: var(--tok-num); }
+    .ac-label {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ac-match {
+      color: var(--tok-fn);
+      font-weight: 600;
+    }
+    .ac-detail {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+      max-width: 130px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ac-footer {
+      padding: 4px 8px;
+      border-top: 1px solid var(--border);
+      background-color: var(--bg-chrome);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Editor Status Bar */
+    .editor-status-bar {
+      height: 28px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 12px;
+      background-color: var(--bg-chrome);
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--text-muted);
+      overflow: hidden;
+    }
+    #editorCursorPos {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .editor-diag-summary {
+      background: transparent;
+      border: none;
+      color: var(--positive);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: default;
+      padding: 2px 6px;
+      border-radius: var(--r-kbd);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+    .editor-diag-summary.has-errors {
+      color: var(--tok-err);
+      cursor: pointer;
+      background-color: var(--danger-dim);
+    }
+    .editor-status-hint {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* =========================================================================
@@ -1063,7 +1380,7 @@
       background-color: var(--accent-dim);
       border-color: var(--accent-border);
     }
-    .watch-key { color: var(--text-secondary); }
+    .watch-key { color: var(--code-base); }
     .watch-val { color: var(--text-primary); font-weight: 500; }
     .watch-unpin {
       width: 20px;
@@ -1373,9 +1690,9 @@
       font-size: 12px;
     }
     .metric-chip .m-label { color: var(--text-secondary); font-family: var(--font-sans); font-weight: 400; }
-    .metric-chip .m-val { color: var(--text-primary); font-weight: 500; }
+    .metric-chip .m-val { color: var(--tok-num); font-weight: 500; }
     .metric-chip.complexity { border-color: var(--border-strong); background-color: var(--bg-raised); }
-    .metric-chip.complexity .m-val { color: var(--text-primary); font-weight: 600; }
+    .metric-chip.complexity .m-val { color: var(--tok-fn); font-weight: 600; }
 
     /* Before -> After Value Diffs */
     .diff-banner {
@@ -1402,10 +1719,10 @@
       padding: 4px 8px;
       animation: fadeRise var(--t-mid) var(--ease);
     }
-    .diff-pill-key { color: var(--text-secondary); }
+    .diff-pill-key { color: var(--code-base); }
     .diff-old { color: var(--text-muted); text-decoration: line-through; }
-    .diff-arrow { color: var(--text-secondary); font-weight: 500; }
-    .diff-new { color: var(--accent); font-weight: 600; }
+    .diff-arrow { color: var(--tok-op); font-weight: 500; }
+    .diff-new { color: var(--text-primary); font-weight: 600; }
     @keyframes fadeRise {
       from { transform: translateY(4px); opacity: 0.4; }
       to { transform: translateY(0); opacity: 1; }
@@ -1439,10 +1756,10 @@
       background-color: var(--accent-dim);
     }
     .var-pill-top { display: inline-flex; align-items: center; gap: 4px; }
-    .var-name { color: var(--text-secondary); }
-    .var-eq { color: var(--text-muted); }
+    .var-name { color: var(--code-base); }
+    .var-eq { color: var(--tok-op); }
     .var-val { color: var(--text-primary); font-weight: 500; }
-    .var-pill.changed .var-val { color: var(--accent); font-weight: 600; }
+    .var-pill.changed .var-val { font-weight: 600; }
     .var-hint { font-family: var(--font-sans); font-size: 11px; color: var(--text-muted); }
     .pin-btn {
       width: 20px;
@@ -1522,7 +1839,7 @@
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
       font-size: 12px;
-      background-color: var(--bg-code);
+      background-color: var(--bg-editor);
       color: var(--code-base);
       border: 1px solid var(--border);
       border-radius: var(--r-ctrl);
@@ -1566,7 +1883,7 @@
       padding: 4px 8px;
       font-size: 12px;
     }
-    .word-chip code { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 500; }
+    .word-chip code { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--code-base); font-weight: 500; }
     .word-chip span { color: var(--text-secondary); }
     .module-vars-list { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -1637,7 +1954,7 @@
     }
     .parallel-table td.row-label {
       text-align: right;
-      color: var(--text-secondary);
+      color: var(--code-base);
       font-weight: 500;
       padding-right: 8px;
       white-space: nowrap;
@@ -1673,7 +1990,8 @@
       border-style: dashed;
       border-color: var(--border);
       background-color: transparent;
-      color: var(--text-muted);
+      color: var(--tok-kw);
+      opacity: 0.78;
       cursor: default;
     }
 
@@ -1685,13 +2003,20 @@
       font-weight: 500;
     }
     .status-chip.paused {
-      background-color: var(--bg-raised);
-      border: 1px solid var(--border-strong);
-      color: var(--text-secondary);
+      background-color: rgba(217, 130, 59, 0.14);
+      border: 1px solid rgba(217, 130, 59, 0.34);
+      color: var(--tok-kw);
+      font-weight: 500;
+    }
+    [data-theme="light"] .status-chip.paused {
+      background-color: rgba(179, 89, 0, 0.10);
+      border-color: rgba(179, 89, 0, 0.28);
+      color: var(--tok-esc);
     }
     .status-chip.active {
-      background-color: var(--accent);
-      color: var(--accent-text);
+      background-color: var(--positive-dim);
+      border: 1px solid var(--positive-border);
+      color: var(--positive);
       font-weight: 600;
     }
 
@@ -1768,7 +2093,7 @@
       font-variant-numeric: tabular-nums;
       font-size: 16px;
       font-weight: 500;
-      color: var(--text-primary);
+      color: var(--tok-num);
       transition: background-color var(--t-node) var(--ease), border-color var(--t-node) var(--ease), color var(--t-node) var(--ease), opacity var(--t-node) var(--ease);
       z-index: 2;
     }
@@ -1807,7 +2132,7 @@
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
       font-size: 11px;
-      color: var(--text-muted);
+      color: var(--tok-kw);
       z-index: 2;
     }
     .ptr-badge {
@@ -1846,7 +2171,7 @@
     .ptr-pill.secondary {
       background-color: var(--bg-raised);
       border: 1px solid var(--border-strong);
-      color: var(--text-primary);
+      color: var(--tok-type);
       font-weight: 500;
     }
     .ptr-badge.secondary .ptr-stem { background-color: var(--text-secondary); }
@@ -1854,7 +2179,7 @@
     .ptr-pill.warn {
       background-color: var(--bg-card);
       border: 1px dashed var(--text-secondary);
-      color: var(--text-secondary);
+      color: var(--tok-kw);
       font-weight: 500;
     }
     .ptr-badge.warn .ptr-stem { background-color: var(--text-muted); }
@@ -2202,6 +2527,7 @@
       .speed-control input[type="range"] { width: 36px; }
       .speed-val { min-width: 28px; font-size: 11px; }
       .toast { bottom: 112px; }
+      .editor-status-hint { display: none; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -2361,8 +2687,21 @@
         <div class="code-container">
           <div id="codeViewer" class="code-viewer"></div>
           <div id="codeEditorWrap" class="code-editor-wrap">
-            <div id="editorGutter" class="editor-gutter"></div>
-            <textarea id="codeTextarea" class="code-textarea" spellcheck="false" aria-label="Source code editor"></textarea>
+            <div class="editor-body">
+              <div id="editorGutter" class="editor-gutter" aria-hidden="true"></div>
+              <div id="editorStage" class="editor-stage">
+                <div id="editorActiveLine" class="editor-active-line" aria-hidden="true"></div>
+                <div id="editorMarginGuide" class="editor-margin-guide" aria-hidden="true"></div>
+                <pre id="editorHighlight" class="editor-highlight" aria-hidden="true"><code id="editorHighlightCode"></code></pre>
+                <textarea id="codeTextarea" class="code-textarea" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Source code editor"></textarea>
+                <div id="acPopup" class="ac-popup" role="listbox" aria-label="Syntax suggestions"></div>
+              </div>
+            </div>
+            <div id="editorStatusBar" class="editor-status-bar">
+              <span id="editorCursorPos">Ln 1, Col 1</span>
+              <button id="editorDiagSummary" type="button" class="editor-diag-summary" title="Syntax status">Ready</button>
+              <span class="editor-status-hint">Ctrl+Space · Tab · Ctrl+/ · Ctrl+Enter</span>
+            </div>
           </div>
         </div>
       </section>
@@ -2600,6 +2939,11 @@
         <div class="shortcut-row"><span>Previous or next slide</span><span class="shortcut-keys"><kbd class="kbd-chip">←</kbd><kbd class="kbd-chip">→</kbd></span></div>
         <div class="shortcut-row"><span>Exit presentation or close modal</span><kbd class="kbd-chip">Esc</kbd></div>
         <div class="shortcut-row"><span>Toggle shortcuts guide</span><kbd class="kbd-chip">?</kbd></div>
+        <div class="shortcut-row"><span>Trigger syntax suggestions</span><span class="shortcut-keys"><kbd class="kbd-chip">Ctrl</kbd><kbd class="kbd-chip">Space</kbd></span></div>
+        <div class="shortcut-row"><span>Indent or outdent lines</span><span class="shortcut-keys"><kbd class="kbd-chip">Tab</kbd><kbd class="kbd-chip">Shift+Tab</kbd></span></div>
+        <div class="shortcut-row"><span>Toggle line comment</span><span class="shortcut-keys"><kbd class="kbd-chip">Ctrl</kbd><kbd class="kbd-chip">/</kbd></span></div>
+        <div class="shortcut-row"><span>Move current line up or down</span><span class="shortcut-keys"><kbd class="kbd-chip">Alt</kbd><kbd class="kbd-chip">↑</kbd><kbd class="kbd-chip">↓</kbd></span></div>
+        <div class="shortcut-row"><span>Run edited code</span><span class="shortcut-keys"><kbd class="kbd-chip">Ctrl</kbd><kbd class="kbd-chip">Enter</kbd></span></div>
       </div>
     </div>
   </div>
@@ -3249,22 +3593,1064 @@ public class JavaApplication18 {
       return startLine;
     }
 
+    /* =========================================================================
+       2B. FULL MULTI-LINE SYNTAX LEXER (NETBEANS FLATLAF DARK / LIGHT)
+       ========================================================================= */
+    const SYNTAX_KEYWORDS = {
+      java: new Set([
+        'package', 'import', 'public', 'private', 'protected', 'class', 'interface', 'enum',
+        'extends', 'implements', 'static', 'final', 'abstract', 'void', 'new', 'this', 'super',
+        'if', 'else', 'while', 'do', 'for', 'switch', 'case', 'break', 'continue', 'default',
+        'return', 'try', 'catch', 'finally', 'throw', 'throws', 'instanceof', 'boolean', 'byte',
+        'short', 'char', 'int', 'long', 'float', 'double', 'true', 'false', 'null', 'var'
+      ]),
+      javascript: new Set([
+        'function', 'const', 'let', 'var', 'return', 'if', 'else', 'while', 'do', 'for',
+        'switch', 'case', 'break', 'continue', 'default', 'new', 'this', 'class', 'extends',
+        'super', 'import', 'export', 'from', 'try', 'catch', 'finally', 'throw', 'typeof',
+        'instanceof', 'in', 'of', 'async', 'await', 'true', 'false', 'null', 'undefined',
+        'void', 'delete'
+      ]),
+      python: new Set([
+        'def', 'class', 'return', 'if', 'elif', 'else', 'while', 'for', 'in', 'is', 'not',
+        'and', 'or', 'break', 'continue', 'pass', 'import', 'from', 'as', 'try', 'except',
+        'finally', 'raise', 'with', 'lambda', 'yield', 'global', 'nonlocal', 'assert', 'del',
+        'True', 'False', 'None'
+      ])
+    };
+
+    const SYNTAX_TYPES = {
+      java: new Set([
+        'String', 'Scanner', 'System', 'Math', 'ListNode', 'ArrayList', 'LinkedList', 'HashMap',
+        'HashSet', 'Map', 'Set', 'List', 'Arrays', 'Collections', 'Object', 'Integer', 'Double',
+        'Boolean', 'Character', 'Long', 'Float', 'StringBuilder', 'StringBuffer', 'Exception',
+        'RuntimeException', 'IOException', 'NumberFormatException'
+      ]),
+      javascript: new Set([
+        'Array', 'Object', 'String', 'Number', 'Boolean', 'Math', 'JSON', 'Date', 'RegExp',
+        'Map', 'Set', 'Promise', 'Error', 'Symbol', 'BigInt', 'console', 'window', 'document',
+        'globalThis', 'Intl', 'URL', 'parseInt', 'parseFloat', 'isNaN', 'setTimeout', 'setInterval'
+      ]),
+      python: new Set([
+        'int', 'float', 'str', 'bool', 'list', 'dict', 'tuple', 'set', 'bytes', 'object',
+        'range', 'len', 'print', 'input', 'enumerate', 'zip', 'map', 'filter', 'sorted',
+        'reversed', 'sum', 'min', 'max', 'abs', 'round', 'type', 'isinstance', 'open', 'super',
+        'Exception', 'ValueError', 'TypeError', 'KeyError', 'IndexError'
+      ])
+    };
+
+    const MULTI_OPS = [
+      '===', '!==', '>>>', '<<=', '>>=', '==', '!=', '<=', '>=', '&&', '||',
+      '+=', '-=', '*=', '/=', '%=', '++', '--', '->', '=>', '<<', '>>', '**', '//'
+    ];
+    const SINGLE_OP_RE = /[=+\-*/%<>!&|^~?:]/;
+    const BRACKET_CHAR_RE = /[()\[\]{}]/;
+    const IDENT_START_RE = /[A-Za-z_$]/;
+    const IDENT_CHAR_RE = /[A-Za-z0-9_$]/;
+
+    function getEffectiveEditorLang() {
+      return state.example === 'cafe' ? 'java' : state.lang;
+    }
+
+    function formatDocSegment(text, baseCls) {
+      let out = '';
+      let i = 0;
+      while (i < text.length) {
+        if (text[i] === '@' && i + 1 < text.length && IDENT_START_RE.test(text[i + 1])) {
+          let j = i + 1;
+          while (j < text.length && IDENT_CHAR_RE.test(text[j])) j++;
+          out += `<span class="tok-ann">${escapeHtml(text.slice(i, j))}</span>`;
+          i = j;
+        } else {
+          let j = i;
+          while (j < text.length && !(text[j] === '@' && j + 1 < text.length && IDENT_START_RE.test(text[j + 1]))) j++;
+          out += `<span class="${baseCls}">${escapeHtml(text.slice(i, j))}</span>`;
+          i = j;
+        }
+      }
+      return out;
+    }
+
+    function formatStringSegment(line, startIdx, quote, isTriple) {
+      let out = '';
+      let i = startIdx;
+      let closed = false;
+      const pushEscOrStr = (txt, isEsc) => {
+        out += isEsc
+          ? `<span class="tok-esc">${escapeHtml(txt)}</span>`
+          : `<span class="tok-str">${escapeHtml(txt)}</span>`;
+      };
+      const qLen = isTriple ? 3 : 1;
+      pushEscOrStr(line.slice(i, i + qLen), false);
+      i += qLen;
+      while (i < line.length) {
+        if (isTriple && line.slice(i, i + 3) === quote.repeat(3)) {
+          pushEscOrStr(line.slice(i, i + 3), false);
+          i += 3;
+          closed = true;
+          break;
+        }
+        if (!isTriple && line[i] === quote) {
+          pushEscOrStr(line[i], false);
+          i++;
+          closed = true;
+          break;
+        }
+        if (line[i] === '\\' && i + 1 < line.length) {
+          const next = line[i + 1];
+          let end = i + 2;
+          if (next === 'u' && /^[0-9a-fA-F]{4}/.test(line.slice(i + 2, i + 6))) end = i + 6;
+          else if (next === 'x' && /^[0-9a-fA-F]{2}/.test(line.slice(i + 2, i + 4))) end = i + 4;
+          pushEscOrStr(line.slice(i, end), true);
+          i = end;
+        } else {
+          let j = i;
+          while (j < line.length && line[j] !== '\\') {
+            if (isTriple && line.slice(j, j + 3) === quote.repeat(3)) break;
+            if (!isTriple && line[j] === quote) break;
+            j++;
+          }
+          pushEscOrStr(line.slice(i, j), false);
+          i = j;
+        }
+      }
+      return { html: out, nextIdx: i, closed };
+    }
+
+    function highlightCodeLines(code, lang, options = {}) {
+      const effectiveLang = SYNTAX_KEYWORDS[lang] ? lang : 'java';
+      const kwSet = SYNTAX_KEYWORDS[effectiveLang];
+      const typeSet = SYNTAX_TYPES[effectiveLang];
+      const bracketPositions = options.bracketPositions || null;
+      const errorLines = options.errorLines || null;
+      const lines = String(code).split('\n');
+      const result = [];
+      let inBlockComment = null; // null | 'block' | 'doc'
+      let inPyTriple = null; // null | '"""' | "'''"
+      let globalIdx = 0;
+
+      for (let li = 0; li < lines.length; li++) {
+        const line = lines[li];
+        const lineNum = li + 1;
+        let i = 0;
+        let indentHtml = '';
+
+        // Leading indent guides (background dotted vertical lines, zero width change)
+        while (i < line.length) {
+          if (line[i] === '\t') {
+            indentHtml += '<span class="indent-guide">\t</span>';
+            i++;
+          } else if (line.slice(i, i + 4) === '    ') {
+            indentHtml += '<span class="indent-guide">    </span>';
+            i += 4;
+          } else {
+            break;
+          }
+        }
+        while (i < line.length && line[i] === ' ') {
+          indentHtml += ' ';
+          i++;
+        }
+
+        let bodyHtml = '';
+        let lastNonWs = '';
+
+        if (inBlockComment) {
+          const endIdx = line.indexOf('*/', i);
+          const cls = inBlockComment === 'doc' ? 'tok-doc' : 'tok-com';
+          if (endIdx >= 0) {
+            const seg = line.slice(i, endIdx + 2);
+            bodyHtml += inBlockComment === 'doc' ? formatDocSegment(seg, cls) : `<span class="${cls}">${escapeHtml(seg)}</span>`;
+            i = endIdx + 2;
+            inBlockComment = null;
+          } else {
+            const seg = line.slice(i);
+            bodyHtml += inBlockComment === 'doc' ? formatDocSegment(seg, cls) : `<span class="${cls}">${escapeHtml(seg)}</span>`;
+            i = line.length;
+          }
+        } else if (inPyTriple) {
+          const endIdx = line.indexOf(inPyTriple, i);
+          if (endIdx >= 0) {
+            bodyHtml += `<span class="tok-str">${escapeHtml(line.slice(i, endIdx + 3))}</span>`;
+            i = endIdx + 3;
+            inPyTriple = null;
+          } else {
+            bodyHtml += `<span class="tok-str">${escapeHtml(line.slice(i))}</span>`;
+            i = line.length;
+          }
+        }
+
+        while (i < line.length) {
+          const ch = line[i];
+
+          // Whitespace
+          if (ch === ' ' || ch === '\t') {
+            bodyHtml += ch;
+            i++;
+            continue;
+          }
+
+          // Single-line comment
+          if (effectiveLang === 'python' && ch === '#') {
+            bodyHtml += `<span class="tok-com">${escapeHtml(line.slice(i))}</span>`;
+            break;
+          }
+          if (effectiveLang !== 'python' && ch === '/' && line[i + 1] === '/') {
+            bodyHtml += `<span class="tok-com">${escapeHtml(line.slice(i))}</span>`;
+            break;
+          }
+
+          // Block / Javadoc comment (Java / JS)
+          if (effectiveLang !== 'python' && ch === '/' && line[i + 1] === '*') {
+            const isDoc = line[i + 2] === '*' && line[i + 3] !== '/';
+            const cls = isDoc ? 'tok-doc' : 'tok-com';
+            const endIdx = line.indexOf('*/', i + 2);
+            if (endIdx >= 0) {
+              const seg = line.slice(i, endIdx + 2);
+              bodyHtml += isDoc ? formatDocSegment(seg, cls) : `<span class="${cls}">${escapeHtml(seg)}</span>`;
+              i = endIdx + 2;
+            } else {
+              const seg = line.slice(i);
+              bodyHtml += isDoc ? formatDocSegment(seg, cls) : `<span class="${cls}">${escapeHtml(seg)}</span>`;
+              inBlockComment = isDoc ? 'doc' : 'block';
+              i = line.length;
+            }
+            continue;
+          }
+
+          // Python triple-quoted string
+          if (effectiveLang === 'python' && (line.slice(i, i + 3) === '"""' || line.slice(i, i + 3) === "'''")) {
+            const triple = line.slice(i, i + 3);
+            const strRes = formatStringSegment(line, i, triple[0], true);
+            bodyHtml += strRes.html;
+            i = strRes.nextIdx;
+            if (!strRes.closed) inPyTriple = triple;
+            lastNonWs = triple[0];
+            continue;
+          }
+
+          // String / char / template literals
+          if (ch === '"' || ch === "'" || (effectiveLang === 'javascript' && ch === '`')) {
+            const strRes = formatStringSegment(line, i, ch, false);
+            bodyHtml += strRes.html;
+            i = strRes.nextIdx;
+            lastNonWs = ch;
+            continue;
+          }
+
+          // Annotations / decorators (@Override, @dataclass)
+          if (ch === '@' && i + 1 < line.length && IDENT_START_RE.test(line[i + 1])) {
+            let j = i + 1;
+            while (j < line.length && IDENT_CHAR_RE.test(line[j])) j++;
+            bodyHtml += `<span class="tok-ann">${escapeHtml(line.slice(i, j))}</span>`;
+            lastNonWs = line[j - 1];
+            i = j;
+            continue;
+          }
+
+          // Numeric literals
+          if (/[0-9]/.test(ch)) {
+            let j = i;
+            if (ch === '0' && /[xXbBoO]/.test(line[i + 1] || '')) {
+              j += 2;
+              while (j < line.length && /[0-9a-fA-F_]/.test(line[j])) j++;
+            } else {
+              while (j < line.length && /[0-9_]/.test(line[j])) j++;
+              if (line[j] === '.' && /[0-9]/.test(line[j + 1] || '')) {
+                j++;
+                while (j < line.length && /[0-9_]/.test(line[j])) j++;
+              }
+              if (/[eE]/.test(line[j] || '')) {
+                j++;
+                if (/[+-]/.test(line[j] || '')) j++;
+                while (j < line.length && /[0-9_]/.test(line[j])) j++;
+              }
+              if (effectiveLang === 'java' && /[fFdDlL]/.test(line[j] || '')) j++;
+            }
+            bodyHtml += `<span class="tok-num">${escapeHtml(line.slice(i, j))}</span>`;
+            lastNonWs = line[j - 1];
+            i = j;
+            continue;
+          }
+
+          // Identifiers, keywords, types, functions, constants, members
+          if (IDENT_START_RE.test(ch)) {
+            let j = i + 1;
+            while (j < line.length && IDENT_CHAR_RE.test(line[j])) j++;
+            const word = line.slice(i, j);
+            let k = j;
+            while (k < line.length && (line[k] === ' ' || line[k] === '\t')) k++;
+            const nextNonWs = line[k] || '';
+            const afterDot = lastNonWs === '.';
+            let cls = '';
+            if (!afterDot && kwSet.has(word)) cls = 'tok-kw';
+            else if (typeSet.has(word)) cls = 'tok-type';
+            else if (nextNonWs === '(') cls = 'tok-fn';
+            else if (/^[A-Z][A-Z0-9_]{1,}$/.test(word)) cls = 'tok-const';
+            else if (!afterDot && /^[A-Z][A-Za-z0-9_]*$/.test(word)) cls = 'tok-type';
+            else if (afterDot) cls = 'tok-const';
+
+            const escWord = escapeHtml(word);
+            bodyHtml += cls ? `<span class="${cls}">${escWord}</span>` : escWord;
+            lastNonWs = word[word.length - 1];
+            i = j;
+            continue;
+          }
+
+          // Multi-character operators
+          let matchedOp = '';
+          for (let oi = 0; oi < MULTI_OPS.length; oi++) {
+            const op = MULTI_OPS[oi];
+            if (line.startsWith(op, i)) {
+              matchedOp = op;
+              break;
+            }
+          }
+          if (matchedOp) {
+            bodyHtml += `<span class="tok-op">${escapeHtml(matchedOp)}</span>`;
+            lastNonWs = matchedOp[matchedOp.length - 1];
+            i += matchedOp.length;
+            continue;
+          }
+
+          // Single-character operators
+          if (SINGLE_OP_RE.test(ch)) {
+            bodyHtml += `<span class="tok-op">${escapeHtml(ch)}</span>`;
+            lastNonWs = ch;
+            i++;
+            continue;
+          }
+
+          // Brackets with optional matching highlight
+          if (BRACKET_CHAR_RE.test(ch) && bracketPositions && bracketPositions.has(globalIdx + i)) {
+            bodyHtml += `<span class="editor-bracket-match">${escapeHtml(ch)}</span>`;
+            lastNonWs = ch;
+            i++;
+            continue;
+          }
+
+          bodyHtml += escapeHtml(ch);
+          lastNonWs = ch;
+          i++;
+        }
+
+        if (errorLines && errorLines.has(lineNum) && bodyHtml.length > 0) {
+          bodyHtml = `<span class="tok-err-span">${bodyHtml}</span>`;
+        }
+        result.push(indentHtml + bodyHtml);
+        globalIdx += line.length + 1;
+      }
+
+      return result;
+    }
+
     function highlightLine(line, lang) {
-      const escaped = escapeHtml(line);
-      const cIdx = lang === 'python' ? escaped.indexOf('#') : escaped.indexOf('//');
-      let codePart = cIdx >= 0 ? escaped.slice(0, cIdx) : escaped;
-      const commentPart = cIdx >= 0 ? `<span class="tok-com">${escaped.slice(cIdx)}</span>` : '';
-      const strings = [];
-      codePart = codePart.replace(/(&quot;|")([^"\\]|\\.)*(&quot;|")/g, (m) => {
-        strings.push(`<span class="tok-str">${m}</span>`);
-        return `__STR_${strings.length - 1}__`;
-      });
-      codePart = codePart
-        .replace(/\b(package|import|public|class|static|void|final|new|if|else|while|for|switch|case|break|continue|default|return|true|false|null|None|function|const|let|var|def|in|is|not|elif|range|len)\b/g, '<span class="tok-kw">$1</span>')
-        .replace(/\b(String|Scanner|int|double|boolean|ListNode|System|Math)\b/g, '<span class="tok-type">$1</span>')
-        .replace(/\b(\d+(\.\d+)?)\b/g, '<span class="tok-num">$1</span>')
-        .replace(/__STR_(\d+)__/g, (_, i) => strings[Number(i)]);
-      return codePart + commentPart;
+      return highlightCodeLines(line || '', lang)[0] || '';
+    }
+
+    function formatArrayLabelHtml(label) {
+      const m = String(label).match(/^([A-Za-z_$][\w$]*)(\[\])$/);
+      if (m) return `${escapeHtml(m[1])}<span class="tok-type">${m[2]}</span>`;
+      return escapeHtml(String(label));
+    }
+
+    function formatScopeTitleHtml(scope) {
+      const s = String(scope || '');
+      const parts = s.split('.');
+      if (parts.length >= 2) {
+        return parts.map((p, idx) => {
+          const esc = escapeHtml(p);
+          if (idx === parts.length - 1) return `<span class="tok-fn">${esc}</span>`;
+          if (/^[A-Z]/.test(p)) return `<span class="tok-type">${esc}</span>`;
+          return esc;
+        }).join('.');
+      }
+      return s ? `<span class="tok-fn">${escapeHtml(s)}</span>` : '';
+    }
+
+    function formatSyntaxValueHtml(val) {
+      const s = String(val);
+      if (/^(null|None|undefined|true|false|True|False)$/.test(s)) {
+        return `<span class="tok-kw">${escapeHtml(s)}</span>`;
+      }
+      if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) {
+        return `<span class="tok-str">${escapeHtml(s)}</span>`;
+      }
+      if (/^-?\d+(\.\d+)?$/.test(s)) {
+        return `<span class="tok-num">${escapeHtml(s)}</span>`;
+      }
+      const phpM = s.match(/^PHP\s+(-?\d+(?:\.\d+)?)$/);
+      if (phpM) {
+        return `<span class="tok-type">PHP</span> <span class="tok-num">${escapeHtml(phpM[1])}</span>`;
+      }
+      const minM = s.match(/^(-?\d+)m$/);
+      if (minM) {
+        return `<span class="tok-num">${escapeHtml(minM[1])}</span><span class="tok-const">m</span>`;
+      }
+      if (s === '[]' || s === '{}') {
+        return `<span class="tok-type">${escapeHtml(s)}</span>`;
+      }
+      if (s.startsWith('[') && s.endsWith(']')) {
+        const inner = s.slice(1, -1).trim();
+        if (!inner) return `<span class="tok-type">[]</span>`;
+        const parts = inner.split(',').map(p => formatSyntaxValueHtml(p.trim()));
+        return `<span class="tok-type">[</span>${parts.join(', ')}<span class="tok-type">]</span>`;
+      }
+      return highlightMixedSyntax(s);
+    }
+
+    function highlightMixedSyntax(text) {
+      const s = String(text ?? '');
+      const mixedMultiOps = ['===', '!==', '==', '!=', '<=', '>=', '+=', '-=', '->'];
+      const kwVals = new Set(['null', 'None', 'undefined', 'true', 'false', 'True', 'False']);
+      const knownTypes = new Set(['String', 'Scanner', 'System', 'Math', 'ListNode', 'Array', 'Object', 'PHP']);
+      let out = '';
+      let i = 0;
+      while (i < s.length) {
+        const ch = s[i];
+        // Quoted strings
+        if (ch === '"' || ch === "'") {
+          let j = i + 1;
+          while (j < s.length) {
+            if (s[j] === '\\' && j + 1 < s.length) { j += 2; continue; }
+            if (s[j] === ch) { j++; break; }
+            j++;
+          }
+          out += `<span class="tok-str">${escapeHtml(s.slice(i, j))}</span>`;
+          i = j;
+          continue;
+        }
+        // Identifiers, dotted refs, array expressions, calls, keywords & constants
+        if (IDENT_START_RE.test(ch)) {
+          let j = i + 1;
+          while (j < s.length && IDENT_CHAR_RE.test(s[j])) j++;
+          const word = s.slice(i, j);
+          // PHP <number>
+          if (word === 'PHP' && /^\s+-?\d+(?:\.\d+)?/.test(s.slice(j))) {
+            const numMatch = s.slice(j).match(/^(\s+)(-?\d+(?:\.\d+)?)/);
+            out += `<span class="tok-type">PHP</span>${escapeHtml(numMatch[1])}<span class="tok-num">${escapeHtml(numMatch[2])}</span>`;
+            i = j + numMatch[0].length;
+            continue;
+          }
+          // Dotted reference: Class.method or obj.prop
+          if (s[j] === '.' && j + 1 < s.length && IDENT_START_RE.test(s[j + 1])) {
+            let k = j + 1;
+            while (k < s.length && IDENT_CHAR_RE.test(s[k])) k++;
+            const member = s.slice(j + 1, k);
+            const leftCls = (knownTypes.has(word) || /^[A-Z]/.test(word)) ? 'tok-type' : '';
+            const rightCls = s[k] === '(' ? 'tok-fn' : 'tok-const';
+            out += (leftCls ? `<span class="${leftCls}">${escapeHtml(word)}</span>` : escapeHtml(word))
+              + '.'
+              + `<span class="${rightCls}">${escapeHtml(member)}</span>`;
+            i = k;
+            continue;
+          }
+          // Array expression: arr[] or arr[idx]
+          if (s[j] === '[') {
+            const closeIdx = s.indexOf(']', j + 1);
+            if (closeIdx > j) {
+              const inner = s.slice(j + 1, closeIdx);
+              out += `${escapeHtml(word)}<span class="tok-type">[</span>${inner ? highlightMixedSyntax(inner) : ''}<span class="tok-type">]</span>`;
+              i = closeIdx + 1;
+              continue;
+            }
+          }
+          // Call expression: foo(...)
+          if (s[j] === '(') {
+            out += `<span class="tok-fn">${escapeHtml(word)}</span>`;
+            i = j;
+            continue;
+          }
+          if (kwVals.has(word)) {
+            out += `<span class="tok-kw">${escapeHtml(word)}</span>`;
+          } else if (word.length >= 2 && /^[A-Z][A-Z0-9_]+$/.test(word)) {
+            out += `<span class="tok-const">${escapeHtml(word)}</span>`;
+          } else if (knownTypes.has(word)) {
+            out += `<span class="tok-type">${escapeHtml(word)}</span>`;
+          } else {
+            out += escapeHtml(word);
+          }
+          i = j;
+          continue;
+        }
+        // Numbers (including negative literal when not preceded by an identifier/number/closing bracket)
+        const prevCh = i > 0 ? s[i - 1] : '';
+        const isNegNum = ch === '-' && /[0-9]/.test(s[i + 1] || '') && (!prevCh || /[\s(\[,=:+*|→<>!]/.test(prevCh));
+        if (/[0-9]/.test(ch) || isNegNum) {
+          let j = isNegNum ? i + 1 : i;
+          while (j < s.length && /[0-9]/.test(s[j])) j++;
+          if (s[j] === '.' && /[0-9]/.test(s[j + 1] || '')) {
+            j++;
+            while (j < s.length && /[0-9]/.test(s[j])) j++;
+          }
+          if (s[j] === 'm' && !IDENT_CHAR_RE.test(s[j + 1] || '')) {
+            out += `<span class="tok-num">${escapeHtml(s.slice(i, j))}</span><span class="tok-const">m</span>`;
+            i = j + 1;
+            continue;
+          }
+          out += `<span class="tok-num">${escapeHtml(s.slice(i, j))}</span>`;
+          i = j;
+          continue;
+        }
+        // Multi-char operators
+        let matchedOp = '';
+        for (let oi = 0; oi < mixedMultiOps.length; oi++) {
+          if (s.startsWith(mixedMultiOps[oi], i)) {
+            matchedOp = mixedMultiOps[oi];
+            break;
+          }
+        }
+        if (matchedOp) {
+          out += `<span class="tok-op">${escapeHtml(matchedOp)}</span>`;
+          i += matchedOp.length;
+          continue;
+        }
+        // Single-char operators
+        if (/[=+\-*/<>|→]/.test(ch)) {
+          out += `<span class="tok-op">${escapeHtml(ch)}</span>`;
+          i++;
+          continue;
+        }
+        out += escapeHtml(ch);
+        i++;
+      }
+      return out;
+    }
+
+    /* =========================================================================
+       2C. CODE MASK, BRACKET MATCHER, DIAGNOSTICS & AUTOCOMPLETE ENGINE
+       ========================================================================= */
+    // Returns Uint8Array: 0 = code, 1 = string/char, 2 = comment
+    function scanCodeMask(code, lang) {
+      const effectiveLang = SYNTAX_KEYWORDS[lang] ? lang : 'java';
+      const len = code.length;
+      const mask = new Uint8Array(len);
+      let i = 0;
+      while (i < len) {
+        const ch = code[i];
+        // Single-line comment
+        if (effectiveLang === 'python' && ch === '#') {
+          while (i < len && code[i] !== '\n') { mask[i] = 2; i++; }
+          continue;
+        }
+        if (effectiveLang !== 'python' && ch === '/' && code[i + 1] === '/') {
+          while (i < len && code[i] !== '\n') { mask[i] = 2; i++; }
+          continue;
+        }
+        // Block comment
+        if (effectiveLang !== 'python' && ch === '/' && code[i + 1] === '*') {
+          mask[i] = 2; mask[i + 1] = 2; i += 2;
+          while (i < len) {
+            mask[i] = 2;
+            if (code[i] === '*' && code[i + 1] === '/') { mask[i + 1] = 2; i += 2; break; }
+            i++;
+          }
+          continue;
+        }
+        // Python triple quote
+        if (effectiveLang === 'python' && (code.slice(i, i + 3) === '"""' || code.slice(i, i + 3) === "'''")) {
+          const triple = code.slice(i, i + 3);
+          mask[i] = 1; mask[i + 1] = 1; mask[i + 2] = 1; i += 3;
+          while (i < len) {
+            if (code.slice(i, i + 3) === triple) {
+              mask[i] = 1; mask[i + 1] = 1; mask[i + 2] = 1; i += 3;
+              break;
+            }
+            if (code[i] === '\\' && i + 1 < len) { mask[i] = 1; mask[i + 1] = 1; i += 2; continue; }
+            mask[i] = 1;
+            i++;
+          }
+          continue;
+        }
+        // String / char / template literal
+        if (ch === '"' || ch === "'" || (effectiveLang === 'javascript' && ch === '`')) {
+          const q = ch;
+          mask[i] = 1;
+          i++;
+          while (i < len) {
+            const c = code[i];
+            if (c === '\n' && q !== '`') break;
+            mask[i] = 1;
+            if (c === '\\' && i + 1 < len && code[i + 1] !== '\n') {
+              mask[i + 1] = 1;
+              i += 2;
+              continue;
+            }
+            i++;
+            if (c === q) break;
+          }
+          continue;
+        }
+        i++;
+      }
+      return mask;
+    }
+
+    function findMatchingBracketPositions(code, caretPos, lang) {
+      const matched = new Set();
+      if (!code) return matched;
+      const mask = scanCodeMask(code, lang);
+      const pairs = { '(': ')', '[': ']', '{': '}', ')': '(', ']': '[', '}': '{' };
+      const openers = new Set(['(', '[', '{']);
+      const candidates = [caretPos - 1, caretPos];
+      let targetIdx = -1;
+      for (const idx of candidates) {
+        if (idx >= 0 && idx < code.length && mask[idx] === 0 && pairs[code[idx]]) {
+          targetIdx = idx;
+          break;
+        }
+      }
+      if (targetIdx < 0) return matched;
+      const ch = code[targetIdx];
+      const match = pairs[ch];
+      const dir = openers.has(ch) ? 1 : -1;
+      let depth = 0;
+      for (let i = targetIdx; i >= 0 && i < code.length; i += dir) {
+        if (mask[i] !== 0) continue;
+        if (code[i] === ch) depth++;
+        else if (code[i] === match) {
+          depth--;
+          if (depth === 0) {
+            matched.add(targetIdx);
+            matched.add(i);
+            break;
+          }
+        }
+      }
+      return matched;
+    }
+
+    function analyzeSyntaxDiagnostics(code, lang) {
+      const effectiveLang = SYNTAX_KEYWORDS[lang] ? lang : 'java';
+      const list = [];
+      const byLine = new Map();
+      const addError = (line, message) => {
+        if (!byLine.has(line)) {
+          const entry = { line, message };
+          byLine.set(line, entry);
+          list.push(entry);
+        }
+      };
+
+      // 1. Unclosed single-line strings / chars & mismatched brackets
+      const mask = scanCodeMask(code, effectiveLang);
+      const lines = code.split('\n');
+      const openers = { '(': ')', '[': ']', '{': '}' };
+      const closers = { ')': '(', ']': '[', '}': '{' };
+      const stack = [];
+      let globalOffset = 0;
+
+      for (let li = 0; li < lines.length; li++) {
+        const line = lines[li];
+        const lineNum = li + 1;
+        let inStr = null;
+        let strStart = -1;
+        let lastCodeChar = '';
+        let codeNoComments = '';
+
+        for (let i = 0; i < line.length; i++) {
+          const gIdx = globalOffset + i;
+          const ch = line[i];
+          const m = mask[gIdx];
+          if (m === 2) continue; // comment
+
+          if (m === 0) {
+            codeNoComments += ch;
+            if (ch !== ' ' && ch !== '\t') lastCodeChar = ch;
+            if (openers[ch]) {
+              stack.push({ ch, line: lineNum });
+            } else if (closers[ch]) {
+              if (!stack.length || stack[stack.length - 1].ch !== closers[ch]) {
+                addError(lineNum, `Unmatched closing '${ch}'`);
+              } else {
+                stack.pop();
+              }
+            }
+          } else {
+            codeNoComments += ' ';
+            if (inStr === null && (ch === '"' || ch === "'")) {
+              // Handle Python triple-quoted strings (skip single-line check)
+              if (effectiveLang === 'python' && (line.slice(i, i + 3) === '"""' || line.slice(i, i + 3) === "'''")) {
+                const tri = line.slice(i, i + 3);
+                const closeTri = line.indexOf(tri, i + 3);
+                if (closeTri >= 0) i = closeTri + 2;
+                else break;
+              } else {
+                inStr = ch;
+                strStart = i;
+              }
+            } else if (inStr !== null) {
+              if (ch === '\\' && i + 1 < line.length) {
+                i++;
+              } else if (ch === inStr) {
+                inStr = null;
+                strStart = -1;
+              }
+            }
+          }
+        }
+
+        if (inStr !== null && strStart >= 0) {
+          addError(lineNum, `Unclosed string literal (${inStr})`);
+        }
+
+        const trimmed = codeNoComments.trim();
+        if (trimmed && !inStr) {
+          // 2. Java missing semicolon heuristic
+          if (effectiveLang === 'java') {
+            const endsClean = /[;{},:\\]$/.test(trimmed);
+            const isAnnotation = trimmed.startsWith('@');
+            const isControlHeader = /^(if|else\s+if|for|while|switch|catch|synchronized)\s*\(/.test(trimmed)
+              || /^(else|try|finally|do|static)\b/.test(trimmed)
+              || /^(public|private|protected)\s+/.test(trimmed) && !/=/.test(trimmed)
+              || /\b(class|interface|enum)\s+\w+/.test(trimmed)
+              || /^(case\s+.+|default)\s*:/.test(trimmed);
+            const nextTrimmed = (lines[li + 1] || '').trim();
+            const isMultilineCont = /[+\-*/%&|^?:(,.]$/.test(trimmed)
+              || /^[+\-*/%&|^?:).,]|^\./.test(nextTrimmed)
+              || (trimmed.startsWith('(') || (trimmed.split('(').length > trimmed.split(')').length));
+            if (!endsClean && !isAnnotation && !isControlHeader && !isMultilineCont && lastCodeChar) {
+              const looksLikeStatement = /^(package|import|return|break|continue|throw|System\.|[\w.<>\[\]]+\s+\w+\s*=|[\w\[\].]+\s*([+\-*/]?=|\+\+|--)|[\w.]+\s*\()/.test(trimmed);
+              if (looksLikeStatement) {
+                addError(lineNum, "Possible missing semicolon ';'");
+              }
+            }
+          }
+
+          // 3. Python missing colon heuristic
+          if (effectiveLang === 'python') {
+            const isPyHeader = /^(if|elif|else|for|while|def|class|try|except|finally|with)\b/.test(trimmed);
+            const openParens = (trimmed.match(/\(/g) || []).length - (trimmed.match(/\)/g) || []).length;
+            const endsColonOrCont = /[:\\]$/.test(trimmed) || openParens > 0;
+            if (isPyHeader && !endsColonOrCont) {
+              addError(lineNum, "Expected ':' at end of block header");
+            }
+          }
+        }
+
+        globalOffset += line.length + 1;
+      }
+
+      // Report remaining unclosed openers (last unclosed first for clearest jump target)
+      for (let s = 0; s < stack.length; s++) {
+        const item = stack[s];
+        addError(item.line, `Unclosed '${item.ch}' (missing '${openers[item.ch]}')`);
+      }
+
+      list.sort((a, b) => a.line - b.line);
+      return { list, byLine };
+    }
+
+    const AC_CATALOG = {
+      java: [
+        // Snippets / NetBeans Live Templates
+        { label: 'sout', kind: 'snip', detail: 'System.out.println(...)', insertText: 'System.out.println($0);' },
+        { label: 'souf', kind: 'snip', detail: 'System.out.printf(...)', insertText: 'System.out.printf("$0%n");' },
+        { label: 'psvm', kind: 'snip', detail: 'main method', insertText: 'public static void main(String[] args) {\n    $0\n}' },
+        { label: 'fori', kind: 'snip', detail: 'for index loop', insertText: 'for (int i = 0; i < $0; i++) {\n    \n}' },
+        { label: 'fore', kind: 'snip', detail: 'enhanced for loop', insertText: 'for (var item : $0) {\n    \n}' },
+        { label: 'while', kind: 'snip', detail: 'while loop', insertText: 'while ($0) {\n    \n}' },
+        { label: 'ifelse', kind: 'snip', detail: 'if / else block', insertText: 'if ($0) {\n    \n} else {\n    \n}' },
+        { label: 'switch', kind: 'snip', detail: 'switch statement', insertText: 'switch ($0) {\n    case 1:\n        break;\n    default:\n        break;\n}' },
+        { label: 'trycatch', kind: 'snip', detail: 'try / catch block', insertText: 'try {\n    $0\n} catch (Exception e) {\n    e.printStackTrace();\n}' },
+        { label: 'scanner', kind: 'snip', detail: 'new Scanner(System.in)', insertText: 'Scanner sc = new Scanner(System.in);$0' },
+        // Types & Globals
+        ...['String', 'Scanner', 'System', 'Math', 'ListNode', 'ArrayList', 'LinkedList', 'HashMap', 'HashSet',
+            'Arrays', 'Collections', 'Object', 'Integer', 'Double', 'Boolean', 'StringBuilder', 'Exception']
+          .map(t => ({ label: t, kind: 'type', detail: 'class / type', insertText: t })),
+        // Keywords
+        ...['package', 'import', 'public', 'private', 'protected', 'class', 'interface', 'static', 'final', 'void',
+            'new', 'this', 'super', 'if', 'else', 'do', 'for', 'case', 'break', 'continue', 'default', 'return',
+            'try', 'catch', 'finally', 'throw', 'throws', 'boolean', 'int', 'double', 'float', 'long', 'char',
+            'true', 'false', 'null']
+          .map(k => ({ label: k, kind: 'kw', detail: 'keyword', insertText: k }))
+      ],
+      javascript: [
+        { label: 'clg', kind: 'snip', detail: 'console.log(...)', insertText: 'console.log($0);' },
+        { label: 'fori', kind: 'snip', detail: 'for index loop', insertText: 'for (let i = 0; i < $0; i++) {\n    \n}' },
+        { label: 'fn', kind: 'snip', detail: 'function declaration', insertText: 'function name($0) {\n    \n}' },
+        { label: 'afn', kind: 'snip', detail: 'arrow function', insertText: 'const name = ($0) => {\n    \n};' },
+        { label: 'ifelse', kind: 'snip', detail: 'if / else block', insertText: 'if ($0) {\n    \n} else {\n    \n}' },
+        { label: 'trycatch', kind: 'snip', detail: 'try / catch block', insertText: 'try {\n    $0\n} catch (err) {\n    console.error(err);\n}' },
+        ...['console', 'Math', 'Array', 'Object', 'String', 'Number', 'Boolean', 'JSON', 'Date', 'Map', 'Set',
+            'Promise', 'Error', 'parseInt', 'parseFloat', 'isNaN', 'setTimeout']
+          .map(t => ({ label: t, kind: 'type', detail: 'built-in', insertText: t })),
+        ...['function', 'const', 'let', 'var', 'return', 'if', 'else', 'while', 'do', 'for', 'switch', 'case',
+            'break', 'continue', 'default', 'new', 'this', 'class', 'extends', 'import', 'export', 'from',
+            'try', 'catch', 'finally', 'throw', 'typeof', 'instanceof', 'async', 'await', 'true', 'false',
+            'null', 'undefined']
+          .map(k => ({ label: k, kind: 'kw', detail: 'keyword', insertText: k }))
+      ],
+      python: [
+        { label: 'def', kind: 'snip', detail: 'function definition', insertText: 'def func_name($0):\n    pass' },
+        { label: 'fori', kind: 'snip', detail: 'for i in range(...)', insertText: 'for i in range($0):\n    ' },
+        { label: 'ifmain', kind: 'snip', detail: 'main guard', insertText: 'if __name__ == "__main__":\n    $0' },
+        { label: 'pr', kind: 'snip', detail: 'print(...)', insertText: 'print($0)' },
+        { label: 'ifelse', kind: 'snip', detail: 'if / else block', insertText: 'if $0:\n    \nelse:\n    ' },
+        { label: 'tryexc', kind: 'snip', detail: 'try / except block', insertText: 'try:\n    $0\nexcept Exception as e:\n    print(e)' },
+        ...['range', 'len', 'print', 'input', 'int', 'float', 'str', 'bool', 'list', 'dict', 'tuple', 'set',
+            'enumerate', 'zip', 'map', 'filter', 'sorted', 'reversed', 'sum', 'min', 'max', 'abs', 'round',
+            'type', 'isinstance', 'open', 'Exception']
+          .map(t => ({ label: t, kind: 'type', detail: 'built-in', insertText: t })),
+        ...['class', 'return', 'if', 'elif', 'else', 'while', 'for', 'in', 'is', 'not', 'and', 'or', 'break',
+            'continue', 'pass', 'import', 'from', 'as', 'try', 'except', 'finally', 'raise', 'with', 'lambda',
+            'yield', 'True', 'False', 'None']
+          .map(k => ({ label: k, kind: 'kw', detail: 'keyword', insertText: k }))
+      ]
+    };
+
+    const AC_MEMBERS = {
+      java: {
+        System: [
+          { label: 'out', kind: 'const', detail: 'PrintStream', insertText: 'out' },
+          { label: 'in', kind: 'const', detail: 'InputStream', insertText: 'in' },
+          { label: 'err', kind: 'const', detail: 'PrintStream', insertText: 'err' },
+          { label: 'currentTimeMillis()', kind: 'fn', detail: 'long', insertText: 'currentTimeMillis()' },
+          { label: 'arraycopy()', kind: 'fn', detail: 'void', insertText: 'arraycopy($0, 0, , 0, )' }
+        ],
+        'System.out': [
+          { label: 'println()', kind: 'fn', detail: 'void', insertText: 'println($0)' },
+          { label: 'print()', kind: 'fn', detail: 'void', insertText: 'print($0)' },
+          { label: 'printf()', kind: 'fn', detail: 'PrintStream', insertText: 'printf("$0%n")' }
+        ],
+        out: [
+          { label: 'println()', kind: 'fn', detail: 'void', insertText: 'println($0)' },
+          { label: 'print()', kind: 'fn', detail: 'void', insertText: 'print($0)' },
+          { label: 'printf()', kind: 'fn', detail: 'PrintStream', insertText: 'printf("$0%n")' }
+        ],
+        Math: [
+          { label: 'max(a, b)', kind: 'fn', detail: 'number', insertText: 'max($0, )' },
+          { label: 'min(a, b)', kind: 'fn', detail: 'number', insertText: 'min($0, )' },
+          { label: 'abs(x)', kind: 'fn', detail: 'number', insertText: 'abs($0)' },
+          { label: 'sqrt(x)', kind: 'fn', detail: 'double', insertText: 'sqrt($0)' },
+          { label: 'pow(a, b)', kind: 'fn', detail: 'double', insertText: 'pow($0, )' },
+          { label: 'floor(x)', kind: 'fn', detail: 'double', insertText: 'floor($0)' },
+          { label: 'ceil(x)', kind: 'fn', detail: 'double', insertText: 'ceil($0)' },
+          { label: 'round(x)', kind: 'fn', detail: 'long', insertText: 'round($0)' },
+          { label: 'random()', kind: 'fn', detail: 'double [0,1)', insertText: 'random()' },
+          { label: 'PI', kind: 'const', detail: '3.14159...', insertText: 'PI' }
+        ],
+        Scanner: [
+          { label: 'nextLine()', kind: 'fn', detail: 'String', insertText: 'nextLine()' },
+          { label: 'nextInt()', kind: 'fn', detail: 'int', insertText: 'nextInt()' },
+          { label: 'nextDouble()', kind: 'fn', detail: 'double', insertText: 'nextDouble()' },
+          { label: 'next()', kind: 'fn', detail: 'String', insertText: 'next()' },
+          { label: 'hasNextInt()', kind: 'fn', detail: 'boolean', insertText: 'hasNextInt()' },
+          { label: 'hasNextDouble()', kind: 'fn', detail: 'boolean', insertText: 'hasNextDouble()' },
+          { label: 'close()', kind: 'fn', detail: 'void', insertText: 'close()' }
+        ],
+        String: [
+          { label: 'length()', kind: 'fn', detail: 'int', insertText: 'length()' },
+          { label: 'trim()', kind: 'fn', detail: 'String', insertText: 'trim()' },
+          { label: 'isEmpty()', kind: 'fn', detail: 'boolean', insertText: 'isEmpty()' },
+          { label: 'equals()', kind: 'fn', detail: 'boolean', insertText: 'equals($0)' },
+          { label: 'equalsIgnoreCase()', kind: 'fn', detail: 'boolean', insertText: 'equalsIgnoreCase($0)' },
+          { label: 'contains()', kind: 'fn', detail: 'boolean', insertText: 'contains($0)' },
+          { label: 'substring()', kind: 'fn', detail: 'String', insertText: 'substring($0)' },
+          { label: 'charAt()', kind: 'fn', detail: 'char', insertText: 'charAt($0)' },
+          { label: 'toLowerCase()', kind: 'fn', detail: 'String', insertText: 'toLowerCase()' },
+          { label: 'toUpperCase()', kind: 'fn', detail: 'String', insertText: 'toUpperCase()' },
+          { label: 'split()', kind: 'fn', detail: 'String[]', insertText: 'split($0)' },
+          { label: 'indexOf()', kind: 'fn', detail: 'int', insertText: 'indexOf($0)' }
+        ],
+        Array: [
+          { label: 'length', kind: 'const', detail: 'int', insertText: 'length' }
+        ],
+        ListNode: [
+          { label: 'val', kind: 'const', detail: 'int', insertText: 'val' },
+          { label: 'next', kind: 'const', detail: 'ListNode', insertText: 'next' },
+          { label: 'fromArray()', kind: 'fn', detail: 'ListNode', insertText: 'fromArray($0)' }
+        ]
+      },
+      javascript: {
+        console: [
+          { label: 'log()', kind: 'fn', detail: 'stdout', insertText: 'log($0)' },
+          { label: 'warn()', kind: 'fn', detail: 'stderr warn', insertText: 'warn($0)' },
+          { label: 'error()', kind: 'fn', detail: 'stderr error', insertText: 'error($0)' },
+          { label: 'table()', kind: 'fn', detail: 'tabular view', insertText: 'table($0)' }
+        ],
+        Math: [
+          { label: 'floor()', kind: 'fn', detail: 'number', insertText: 'floor($0)' },
+          { label: 'ceil()', kind: 'fn', detail: 'number', insertText: 'ceil($0)' },
+          { label: 'round()', kind: 'fn', detail: 'number', insertText: 'round($0)' },
+          { label: 'max()', kind: 'fn', detail: 'number', insertText: 'max($0, )' },
+          { label: 'min()', kind: 'fn', detail: 'number', insertText: 'min($0, )' },
+          { label: 'abs()', kind: 'fn', detail: 'number', insertText: 'abs($0)' },
+          { label: 'sqrt()', kind: 'fn', detail: 'number', insertText: 'sqrt($0)' },
+          { label: 'random()', kind: 'fn', detail: '0..1', insertText: 'random()' },
+          { label: 'PI', kind: 'const', detail: '3.14159...', insertText: 'PI' }
+        ],
+        _generic: [
+          { label: 'length', kind: 'const', detail: 'number', insertText: 'length' },
+          { label: 'push()', kind: 'fn', detail: 'array', insertText: 'push($0)' },
+          { label: 'pop()', kind: 'fn', detail: 'array', insertText: 'pop()' },
+          { label: 'map()', kind: 'fn', detail: 'array', insertText: 'map($0)' },
+          { label: 'filter()', kind: 'fn', detail: 'array', insertText: 'filter($0)' },
+          { label: 'slice()', kind: 'fn', detail: 'array / str', insertText: 'slice($0)' },
+          { label: 'includes()', kind: 'fn', detail: 'boolean', insertText: 'includes($0)' },
+          { label: 'trim()', kind: 'fn', detail: 'string', insertText: 'trim()' },
+          { label: 'split()', kind: 'fn', detail: 'string[]', insertText: 'split($0)' },
+          { label: 'toLowerCase()', kind: 'fn', detail: 'string', insertText: 'toLowerCase()' },
+          { label: 'toUpperCase()', kind: 'fn', detail: 'string', insertText: 'toUpperCase()' },
+          { label: 'val', kind: 'const', detail: 'ListNode', insertText: 'val' },
+          { label: 'next', kind: 'const', detail: 'ListNode', insertText: 'next' }
+        ]
+      },
+      python: {
+        _generic: [
+          { label: 'append()', kind: 'fn', detail: 'list', insertText: 'append($0)' },
+          { label: 'pop()', kind: 'fn', detail: 'list', insertText: 'pop()' },
+          { label: 'sort()', kind: 'fn', detail: 'list', insertText: 'sort()' },
+          { label: 'reverse()', kind: 'fn', detail: 'list', insertText: 'reverse()' },
+          { label: 'split()', kind: 'fn', detail: 'str -> list', insertText: 'split()' },
+          { label: 'strip()', kind: 'fn', detail: 'str', insertText: 'strip()' },
+          { label: 'lower()', kind: 'fn', detail: 'str', insertText: 'lower()' },
+          { label: 'upper()', kind: 'fn', detail: 'str', insertText: 'upper()' },
+          { label: 'join()', kind: 'fn', detail: 'str', insertText: 'join($0)' },
+          { label: 'replace()', kind: 'fn', detail: 'str', insertText: 'replace($0, )' },
+          { label: 'val', kind: 'const', detail: 'ListNode', insertText: 'val' },
+          { label: 'next', kind: 'const', detail: 'ListNode', insertText: 'next' }
+        ]
+      }
+    };
+
+    function extractFileSymbols(code, lang, excludeWord = '') {
+      const effectiveLang = SYNTAX_KEYWORDS[lang] ? lang : 'java';
+      const kwSet = SYNTAX_KEYWORDS[effectiveLang];
+      const typeSet = SYNTAX_TYPES[effectiveLang];
+      const map = new Map();
+      const addSym = (name, kind, detail) => {
+        if (!name || name === excludeWord || kwSet.has(name) || typeSet.has(name) || name.length < 2) return;
+        if (!map.has(name)) map.set(name, { label: name, kind, detail, insertText: kind === 'fn' ? `${name}($0)` : name });
+      };
+      const addMatch = (re, kind, detail) => {
+        let m;
+        while ((m = re.exec(code)) !== null) addSym(m[1], kind, detail);
+      };
+
+      if (effectiveLang === 'java') {
+        addMatch(/\b(?:class|interface|enum)\s+(\w+)/g, 'type', 'class');
+        addMatch(/\bfinal\s+\w+(?:\[\])?\s+([A-Z][A-Z0-9_]+)\b/g, 'const', 'constant');
+        addMatch(/\b(?:int|double|float|long|boolean|char|byte|short|String|Scanner|ListNode|var|ArrayList|HashMap)\s*\[\]\s*(\w+)/g, 'var', 'array');
+        addMatch(/\b(?:int|double|float|long|boolean|char|byte|short|String|Scanner|ListNode|var)\s+(\w+)\s*(?:[=;,)])/g, 'var', 'local');
+        addMatch(/\b(?:public|private|protected|static|final)\s+(?:static\s+)?[\w<>\[\]]+\s+(\w+)\s*\(/g, 'fn', 'method');
+      } else if (effectiveLang === 'javascript') {
+        addMatch(/\bclass\s+(\w+)/g, 'type', 'class');
+        addMatch(/\bfunction\s+(\w+)\s*\(/g, 'fn', 'function');
+        addMatch(/\b(?:const|let|var)\s+([A-Z][A-Z0-9_]+)\b/g, 'const', 'constant');
+        addMatch(/\b(?:const|let|var)\s+(\w+)/g, 'var', 'variable');
+      } else {
+        addMatch(/^\s*class\s+(\w+)/gm, 'type', 'class');
+        addMatch(/^\s*def\s+(\w+)\s*\(/gm, 'fn', 'function');
+        addMatch(/^\s*([A-Z][A-Z0-9_]+)\s*=/gm, 'const', 'constant');
+        addMatch(/^\s*([a-zA-Z_]\w*)\s*=/gm, 'var', 'variable');
+      }
+      return Array.from(map.values());
+    }
+
+    function detectJavaReceiverType(code, receiver) {
+      if (receiver === 'System' || receiver === 'System.out' || receiver === 'out' || receiver === 'Math' || receiver === 'ListNode') {
+        return receiver;
+      }
+      const esc = receiver.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (new RegExp(`\\bScanner\\s+${esc}\\b`).test(code)) return 'Scanner';
+      if (new RegExp(`\\bString\\s+${esc}\\b`).test(code)) return 'String';
+      if (new RegExp(`\\bListNode\\s+${esc}\\b`).test(code)) return 'ListNode';
+      if (new RegExp(`\\b\\w+\\s*\\[\\]\\s*${esc}\\b`).test(code)) return 'Array';
+      if (new RegExp(`\\b${esc}\\s*\\[`).test(code)) return 'String';
+      return null;
+    }
+
+    function getCompletions(code, caretPos, lang, manual = false) {
+      const effectiveLang = SYNTAX_KEYWORDS[lang] ? lang : 'java';
+      const before = code.slice(0, caretPos);
+      // Do not auto-open inside comments or strings
+      if (!manual && caretPos > 0) {
+        const mask = scanCodeMask(code, effectiveLang);
+        if (mask[caretPos - 1] !== 0) return { items: [], replaceStart: caretPos, replaceEnd: caretPos, query: '' };
+      }
+
+      // 1. Check member / dot completion
+      const dotMatch = before.match(/([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*(?:\[[^\]]*\])?)\.([A-Za-z0-9_$]*)$/);
+      if (dotMatch) {
+        const rawReceiver = dotMatch[1];
+        const query = dotMatch[2] || '';
+        const replaceStart = caretPos - query.length;
+        const baseReceiver = rawReceiver.replace(/\[[^\]]*\]/g, '');
+        let pool = [];
+        if (effectiveLang === 'java') {
+          const members = AC_MEMBERS.java;
+          const resolvedType = detectJavaReceiverType(code, baseReceiver) || detectJavaReceiverType(code, baseReceiver.split('.').pop());
+          if (rawReceiver.includes('[') && members.String) {
+            pool = members.String;
+          } else if (resolvedType && members[resolvedType]) {
+            pool = members[resolvedType];
+          } else if (baseReceiver.endsWith('.out')) {
+            pool = members['System.out'];
+          } else {
+            pool = [...members.String, ...members.Scanner, ...members.Array, ...members.ListNode];
+          }
+        } else {
+          const members = AC_MEMBERS[effectiveLang] || {};
+          pool = members[baseReceiver] || members._generic || [];
+        }
+        const qLower = query.toLowerCase();
+        const filtered = pool
+          .filter(item => !query || item.label.toLowerCase().includes(qLower))
+          .sort((a, b) => scoreCompletion(b.label, query) - scoreCompletion(a.label, query))
+          .slice(0, 14);
+        return { items: filtered, replaceStart, replaceEnd: caretPos, query };
+      }
+
+      // 2. Identifier / keyword / snippet completion
+      const wordMatch = before.match(/([A-Za-z_$][A-Za-z0-9_$]*)$/);
+      const query = wordMatch ? wordMatch[1] : '';
+      if (!manual && query.length < 1) {
+        return { items: [], replaceStart: caretPos, replaceEnd: caretPos, query: '' };
+      }
+      const replaceStart = caretPos - query.length;
+      const staticPool = AC_CATALOG[effectiveLang] || [];
+      const localSyms = extractFileSymbols(code, effectiveLang, query);
+      const seen = new Set();
+      const merged = [];
+      for (const item of [...staticPool, ...localSyms]) {
+        const key = `${item.kind}:${item.label}`;
+        if (!seen.has(key)) { seen.add(key); merged.push(item); }
+      }
+      const qLower = query.toLowerCase();
+      const filtered = merged
+        .filter(item => !query || item.label.toLowerCase().includes(qLower))
+        .sort((a, b) => {
+          const sa = scoreCompletion(a.label, query, a.kind);
+          const sb = scoreCompletion(b.label, query, b.kind);
+          return sb - sa || a.label.localeCompare(b.label);
+        })
+        .slice(0, 14);
+      return { items: filtered, replaceStart, replaceEnd: caretPos, query };
+    }
+
+    function scoreCompletion(label, query, kind = '') {
+      if (!query) return kind === 'snip' ? 40 : 10;
+      const qLower = query.toLowerCase();
+      const lLower = label.toLowerCase();
+      let s = 0;
+      if (label === query) s += 100;
+      else if (label.startsWith(query)) s += 80;
+      else if (lLower.startsWith(qLower)) s += 65;
+      else if (lLower.includes(qLower)) s += 30;
+      if (kind === 'snip' && label.startsWith(qLower)) s += 15;
+      if (kind === 'var' || kind === 'fn') s += 8;
+      if (kind === 'type') s += 4;
+      return s;
+    }
+
+    function highlightMatchHtml(label, query) {
+      if (!query) return escapeHtml(label);
+      const idx = label.toLowerCase().indexOf(query.toLowerCase());
+      if (idx < 0) return escapeHtml(label);
+      return escapeHtml(label.slice(0, idx))
+        + `<span class="ac-match">${escapeHtml(label.slice(idx, idx + query.length))}</span>`
+        + escapeHtml(label.slice(idx + query.length));
     }
 
     function analyzeCodeLine(rawLine, mode) {
@@ -3932,7 +5318,11 @@ public class JavaApplication18 {
       focusModeToggleBtn: $('focusModeToggleBtn'), modeBadge: $('modeBadge'),
       codeContainer: document.querySelector('.code-container'),
       codeViewer: $('codeViewer'), codeEditorWrap: $('codeEditorWrap'),
-      editorGutter: $('editorGutter'), codeTextarea: $('codeTextarea'),
+      editorGutter: $('editorGutter'), editorStage: $('editorStage'),
+      editorActiveLine: $('editorActiveLine'), editorMarginGuide: $('editorMarginGuide'),
+      editorHighlight: $('editorHighlight'), editorHighlightCode: $('editorHighlightCode'),
+      codeTextarea: $('codeTextarea'), acPopup: $('acPopup'),
+      editorCursorPos: $('editorCursorPos'), editorDiagSummary: $('editorDiagSummary'),
       breadcrumbBar: $('breadcrumbBar'), watchlistBar: $('watchlistBar'),
       vizScroll: document.querySelector('.viz-scroll'), vizZoomStage: $('vizZoomStage'),
       quizCard: $('quizCard'), quizQuestion: $('quizQuestion'), quizOptions: $('quizOptions'),
@@ -4003,6 +5393,7 @@ public class JavaApplication18 {
         state.code = state.code.replace(/(target\s*=\s*)-?\d+/, `$1${targetNum}`);
       }
       dom.codeTextarea.value = state.code;
+      if (state.isEditing) syncEditorOverlay();
       runCurrentCode();
     }
 
@@ -4389,11 +5780,12 @@ public class JavaApplication18 {
     function renderCodeViewer() {
       cancelCodeWheelMotion();
       const lines = state.code.split('\n');
+      const highlightedLines = highlightCodeLines(state.code, getEffectiveEditorLang());
       dom.codeViewer.classList.add('has-playhead');
       dom.codeViewer.innerHTML = '<div class="code-playhead is-hidden" aria-hidden="true"></div>' + lines.map((line, i) => `
         <div class="code-line" data-line="${i + 1}" title="Click to explain Line ${i + 1}">
           <span class="line-num">${i + 1}</span>
-          <span class="line-text">${highlightLine(line, state.lang) || ' '}</span>
+          <span class="line-text">${highlightedLines[i] || ' '}</span>
         </div>
       `).join('');
       codePlayheadEl = dom.codeViewer.querySelector('.code-playhead');
@@ -4415,9 +5807,472 @@ public class JavaApplication18 {
       applyModuleCodeHighlights(false);
     }
 
-    function updateEditorGutter() {
+    /* =========================================================================
+       LIVE IDE EDITOR: SYNC, GUTTER, DIAGNOSTICS, AUTOCOMPLETE & ERGONOMICS
+       ========================================================================= */
+    const EDITOR_LINE_H = 21;
+    const EDITOR_PAD_TOP = 12;
+    const EDITOR_PAD_LEFT = 16;
+    const editorState = {
+      diagnostics: [],
+      diagByLine: new Map(),
+      acOpen: false,
+      acItems: [],
+      acIndex: 0,
+      acReplaceStart: 0,
+      acReplaceEnd: 0,
+      acQuery: '',
+      charWidth: 7.5,
+      suppressInputAc: false,
+      pendingBlockEnter: false,
+      blockLineBreakUntil: 0,
+      lastEnterSnap: null
+    };
+
+    function armEnterBlock(ta) {
+      const until = performance.now() + 500;
+      editorState.pendingBlockEnter = true;
+      editorState.blockLineBreakUntil = until;
+      editorState.lastEnterSnap = ta
+        ? { value: ta.value, caret: ta.selectionStart, until }
+        : null;
+    }
+
+    function clearEnterBlock() {
+      editorState.pendingBlockEnter = false;
+      editorState.blockLineBreakUntil = 0;
+      editorState.lastEnterSnap = null;
+    }
+    const _measureCanvas = document.createElement('canvas');
+
+    function measureEditorCharWidth() {
+      if (!dom.codeTextarea) return 7.5;
+      const cs = getComputedStyle(dom.codeTextarea);
+      const ctx = _measureCanvas.getContext('2d');
+      if (!ctx) return 7.5;
+      ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const w = ctx.measureText('M').width;
+      if (w > 2) editorState.charWidth = w;
+      return editorState.charWidth;
+    }
+
+    function getCaretLineCol(code, pos) {
+      const before = code.slice(0, pos);
+      const lineIdx = (before.match(/\n/g) || []).length;
+      const lastNl = before.lastIndexOf('\n');
+      const lineSlice = before.slice(lastNl + 1);
+      let visCol = 0;
+      for (let i = 0; i < lineSlice.length; i++) {
+        visCol += lineSlice[i] === '\t' ? (4 - (visCol % 4)) : 1;
+      }
+      return { lineIdx, lineNum: lineIdx + 1, col: visCol + 1, rawCol: lineSlice.length };
+    }
+
+    function getTextareaCaretCoords(ta, pos) {
+      const cw = measureEditorCharWidth();
+      const { lineIdx, col } = getCaretLineCol(ta.value, pos);
+      const x = EDITOR_PAD_LEFT + (col - 1) * cw - ta.scrollLeft;
+      const y = EDITOR_PAD_TOP + lineIdx * EDITOR_LINE_H - ta.scrollTop;
+      return { x, y, lineIdx, col };
+    }
+
+    function syncEditorScroll() {
+      if (!dom.codeTextarea) return;
+      const ta = dom.codeTextarea;
+      if (dom.editorHighlight) {
+        dom.editorHighlight.scrollTop = ta.scrollTop;
+        dom.editorHighlight.scrollLeft = ta.scrollLeft;
+      }
+      if (dom.editorGutter) dom.editorGutter.scrollTop = ta.scrollTop;
+      if (dom.editorMarginGuide) {
+        dom.editorMarginGuide.style.transform = `translate3d(${-ta.scrollLeft}px, 0, 0)`;
+      }
+      if (dom.editorActiveLine) {
+        const { lineIdx } = getCaretLineCol(ta.value, ta.selectionStart || 0);
+        const top = EDITOR_PAD_TOP + lineIdx * EDITOR_LINE_H - ta.scrollTop;
+        dom.editorActiveLine.style.transform = `translate3d(0, ${top}px, 0)`;
+      }
+    }
+
+    function updateEditorGutter(activeLineNum = -1, diagByLine = null) {
       const count = dom.codeTextarea.value.split('\n').length;
-      dom.editorGutter.innerHTML = Array.from({ length: count }, (_, i) => `<div>${i + 1}</div>`).join('');
+      const rows = [];
+      for (let i = 1; i <= count; i++) {
+        const err = diagByLine && diagByLine.get(i);
+        const cls = ['editor-gutter-line'];
+        if (i === activeLineNum) cls.push('is-active');
+        if (err) cls.push('has-error');
+        const titleAttr = err ? ` title="${escapeHtml(err.message).replace(/"/g, '&quot;')}"` : '';
+        rows.push(`<div class="${cls.join(' ')}"${titleAttr}>${i}</div>`);
+      }
+      dom.editorGutter.innerHTML = rows.join('');
+    }
+
+    function syncEditorOverlay() {
+      if (!dom.codeTextarea || !dom.editorHighlightCode) return;
+      const code = dom.codeTextarea.value;
+      const lang = getEffectiveEditorLang();
+      const caret = dom.codeTextarea.selectionStart || 0;
+      const { lineNum, col } = getCaretLineCol(code, caret);
+      const brackets = findMatchingBracketPositions(code, caret, lang);
+      const diag = analyzeSyntaxDiagnostics(code, lang);
+      editorState.diagnostics = diag.list;
+      editorState.diagByLine = diag.byLine;
+
+      const htmlLines = highlightCodeLines(code, lang, {
+        bracketPositions: brackets,
+        errorLines: diag.byLine
+      });
+      dom.editorHighlightCode.innerHTML = htmlLines.join('\n') + (code.endsWith('\n') ? '\n ' : '');
+      updateEditorGutter(lineNum, diag.byLine);
+
+      if (dom.editorCursorPos) {
+        dom.editorCursorPos.textContent = `Ln ${lineNum}, Col ${col}`;
+      }
+      if (dom.editorDiagSummary) {
+        if (diag.list.length > 0) {
+          const first = diag.list[0];
+          const label = diag.list.length === 1
+            ? `1 issue · Ln ${first.line}: ${first.message}`
+            : `${diag.list.length} issues · Ln ${first.line}: ${first.message}`;
+          dom.editorDiagSummary.textContent = label;
+          dom.editorDiagSummary.title = 'Click to jump to first syntax issue';
+          dom.editorDiagSummary.classList.add('has-errors');
+        } else {
+          dom.editorDiagSummary.textContent = 'No syntax issues';
+          dom.editorDiagSummary.title = 'Syntax check passed';
+          dom.editorDiagSummary.classList.remove('has-errors');
+        }
+      }
+      syncEditorScroll();
+    }
+
+    function closeAutocomplete() {
+      editorState.acOpen = false;
+      editorState.acItems = [];
+      editorState.acIndex = 0;
+      if (dom.acPopup) {
+        dom.acPopup.classList.remove('open');
+        dom.acPopup.innerHTML = '';
+      }
+    }
+
+    function positionAutocomplete() {
+      if (!editorState.acOpen || !dom.acPopup || !dom.editorStage || !dom.codeTextarea) return;
+      const coords = getTextareaCaretCoords(dom.codeTextarea, dom.codeTextarea.selectionStart || 0);
+      const stageW = dom.editorStage.clientWidth || 400;
+      const stageH = dom.editorStage.clientHeight || 300;
+      const popupW = Math.min(340, dom.acPopup.offsetWidth || 280);
+      const popupH = dom.acPopup.offsetHeight || 220;
+      let left = Math.max(8, Math.min(coords.x, stageW - popupW - 8));
+      let top = coords.y + EDITOR_LINE_H + 2;
+      if (top + popupH > stageH - 6 && coords.y - popupH - 4 > 6) {
+        top = coords.y - popupH - 4;
+      } else if (top + popupH > stageH - 6) {
+        top = Math.max(6, stageH - popupH - 6);
+      }
+      dom.acPopup.style.left = `${Math.round(left)}px`;
+      dom.acPopup.style.top = `${Math.round(top)}px`;
+    }
+
+    function renderAutocompleteList() {
+      if (!dom.acPopup) return;
+      const rows = editorState.acItems.map((item, idx) => `
+        <div class="ac-item${idx === editorState.acIndex ? ' active' : ''}" role="option" aria-selected="${idx === editorState.acIndex}" data-ac-idx="${idx}">
+          <span class="ac-kind ac-kind-${item.kind}">${escapeHtml(item.kind)}</span>
+          <span class="ac-label">${highlightMatchHtml(item.label, editorState.acQuery)}</span>
+          <span class="ac-detail">${escapeHtml(item.detail || '')}</span>
+        </div>
+      `).join('');
+      dom.acPopup.innerHTML = `<div class="ac-list">${rows}</div><div class="ac-footer"><span>↑↓ select · Tab/Enter insert</span><span>Esc close</span></div>`;
+      dom.acPopup.querySelectorAll('.ac-item').forEach(el => {
+        el.addEventListener('mousedown', e => {
+          e.preventDefault();
+          editorState.acIndex = Number(el.dataset.acIdx);
+          acceptAutocomplete();
+        });
+      });
+      const activeEl = dom.acPopup.querySelector('.ac-item.active');
+      if (activeEl && activeEl.scrollIntoView) activeEl.scrollIntoView({ block: 'nearest' });
+    }
+
+    function refreshAutocomplete(manual = false) {
+      if (!state.isEditing || !dom.codeTextarea || !dom.acPopup) {
+        closeAutocomplete();
+        return;
+      }
+      const ta = dom.codeTextarea;
+      if (ta.selectionStart !== ta.selectionEnd) {
+        closeAutocomplete();
+        return;
+      }
+      const res = getCompletions(ta.value, ta.selectionStart, getEffectiveEditorLang(), manual);
+      if (!res.items.length) {
+        closeAutocomplete();
+        return;
+      }
+      editorState.acOpen = true;
+      editorState.acItems = res.items;
+      editorState.acIndex = 0;
+      editorState.acReplaceStart = res.replaceStart;
+      editorState.acReplaceEnd = res.replaceEnd;
+      editorState.acQuery = res.query;
+      renderAutocompleteList();
+      dom.acPopup.classList.add('open');
+      positionAutocomplete();
+    }
+
+    function replaceTextareaRange(ta, start, end, text, caretOffset = null) {
+      ta.focus();
+      ta.setSelectionRange(start, end);
+      editorState.suppressInputAc = true;
+      let usedExec = false;
+      try {
+        if (document.execCommand) {
+          usedExec = document.execCommand('insertText', false, text);
+        }
+      } catch (err) {
+        usedExec = false;
+      }
+      editorState.suppressInputAc = false;
+      if (!usedExec) {
+        ta.value = ta.value.slice(0, start) + text + ta.value.slice(end);
+      }
+      const finalCaret = caretOffset === null ? start + text.length : start + caretOffset;
+      ta.setSelectionRange(finalCaret, finalCaret);
+    }
+
+    function acceptAutocomplete() {
+      if (!editorState.acOpen || !editorState.acItems.length) return;
+      const ta = dom.codeTextarea;
+      const item = editorState.acItems[editorState.acIndex];
+      const lineStart = ta.value.lastIndexOf('\n', editorState.acReplaceStart - 1) + 1;
+      const curIndent = (ta.value.slice(lineStart, editorState.acReplaceStart).match(/^[ \t]*/) || [''])[0];
+      const rawInsert = item.insertText.replace(/\n/g, `\n${curIndent}`);
+      const markerIdx = rawInsert.indexOf('$0');
+      const cleanInsert = markerIdx >= 0 ? rawInsert.slice(0, markerIdx) + rawInsert.slice(markerIdx + 2) : rawInsert;
+      const caretOff = markerIdx >= 0 ? markerIdx : cleanInsert.length;
+      closeAutocomplete();
+      replaceTextareaRange(ta, editorState.acReplaceStart, editorState.acReplaceEnd, cleanInsert, caretOff);
+      syncEditorOverlay();
+    }
+
+    function handleEditorKeydown(e) {
+      if (e.isComposing) return;
+      if (!(e.key === 'Enter' || e.code === 'NumpadEnter')) {
+        clearEnterBlock();
+      }
+      const ta = dom.codeTextarea;
+      const val = ta.value;
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const mod = e.ctrlKey || e.metaKey;
+
+      // Run code shortcut
+      if (mod && (e.key === 'Enter' || e.code === 'NumpadEnter')) {
+        e.preventDefault();
+        e.stopPropagation();
+        clearEnterBlock();
+        closeAutocomplete();
+        runCurrentCode();
+        return;
+      }
+
+      // Trigger autocomplete manually
+      if (mod && e.code === 'Space') {
+        e.preventDefault();
+        refreshAutocomplete(true);
+        return;
+      }
+
+      // Autocomplete popup navigation
+      if (editorState.acOpen) {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          editorState.acIndex = (editorState.acIndex + 1) % editorState.acItems.length;
+          renderAutocompleteList();
+          return;
+        }
+        if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          editorState.acIndex = (editorState.acIndex - 1 + editorState.acItems.length) % editorState.acItems.length;
+          renderAutocompleteList();
+          return;
+        }
+        if (e.key === 'Tab' || e.key === 'Enter' || e.code === 'NumpadEnter') {
+          e.preventDefault();
+          e.stopPropagation();
+          acceptAutocomplete();
+          if (e.key === 'Enter' || e.code === 'NumpadEnter') {
+            armEnterBlock(ta);
+          }
+          return;
+        }
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          closeAutocomplete();
+          return;
+        }
+      }
+
+      // Toggle line comments (Ctrl+/)
+      if (mod && e.key === '/') {
+        e.preventDefault();
+        const prefix = getEffectiveEditorLang() === 'python' ? '# ' : '// ';
+        const prefixBare = prefix.trim();
+        const blockStart = val.lastIndexOf('\n', start - 1) + 1;
+        const blockEndRaw = val.indexOf('\n', end);
+        const blockEnd = blockEndRaw < 0 ? val.length : blockEndRaw;
+        const lines = val.slice(blockStart, blockEnd).split('\n');
+        const allCommented = lines.every(ln => !ln.trim() || ln.trimStart().startsWith(prefixBare));
+        const nextLines = lines.map(ln => {
+          if (!ln.trim()) return ln;
+          if (allCommented) {
+            return ln.replace(new RegExp(`^(\\s*)${prefixBare.replace(/\//g, '\\/')} ?`), '$1');
+          }
+          const indent = (ln.match(/^\s*/) || [''])[0];
+          return indent + prefix + ln.slice(indent.length);
+        });
+        const replacement = nextLines.join('\n');
+        replaceTextareaRange(ta, blockStart, blockEnd, replacement, null);
+        ta.setSelectionRange(blockStart, blockStart + replacement.length);
+        syncEditorOverlay();
+        return;
+      }
+
+      // Move current line / selected lines up or down (Alt+ArrowUp / Alt+ArrowDown)
+      if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+        e.preventDefault();
+        const lines = val.split('\n');
+        const startLine = (val.slice(0, start).match(/\n/g) || []).length;
+        const endLine = (val.slice(0, end).match(/\n/g) || []).length;
+        if (e.key === 'ArrowUp' && startLine > 0) {
+          const moved = lines[startLine - 1];
+          lines.splice(startLine - 1, 1);
+          lines.splice(endLine, 0, moved);
+          const nextVal = lines.join('\n');
+          const shift = -(moved.length + 1);
+          ta.value = nextVal;
+          ta.setSelectionRange(start + shift, end + shift);
+          syncEditorOverlay();
+        } else if (e.key === 'ArrowDown' && endLine < lines.length - 1) {
+          const moved = lines[endLine + 1];
+          lines.splice(endLine + 1, 1);
+          lines.splice(startLine, 0, moved);
+          const nextVal = lines.join('\n');
+          const shift = moved.length + 1;
+          ta.value = nextVal;
+          ta.setSelectionRange(start + shift, end + shift);
+          syncEditorOverlay();
+        }
+        return;
+      }
+
+      // Smart Tab / Shift+Tab indent & outdent
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        if (start === end && !e.shiftKey) {
+          replaceTextareaRange(ta, start, end, '    ', 4);
+        } else {
+          const blockStart = val.lastIndexOf('\n', start - 1) + 1;
+          const blockEndRaw = val.indexOf('\n', end);
+          const blockEnd = blockEndRaw < 0 ? val.length : blockEndRaw;
+          const lines = val.slice(blockStart, blockEnd).split('\n');
+          let nextLines;
+          if (e.shiftKey) {
+            nextLines = lines.map(ln => ln.startsWith('    ') ? ln.slice(4) : ln.replace(/^\t/, '').replace(/^ {1,3}/, ''));
+          } else {
+            nextLines = lines.map(ln => `    ${ln}`);
+          }
+          const replacement = nextLines.join('\n');
+          replaceTextareaRange(ta, blockStart, blockEnd, replacement, null);
+          ta.setSelectionRange(blockStart, blockStart + replacement.length);
+        }
+        syncEditorOverlay();
+        return;
+      }
+
+      // Smart Enter (auto-indent, expand {|}, Javadoc * continuation)
+      if ((e.key === 'Enter' || e.code === 'NumpadEnter') && !mod && !e.altKey) {
+        e.preventDefault();
+        e.stopPropagation();
+        const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+        const beforeOnLine = val.slice(lineStart, start);
+        const afterOnLine = val.slice(end, val.indexOf('\n', end) < 0 ? val.length : val.indexOf('\n', end));
+        const indent = (beforeOnLine.match(/^[ \t]*/) || [''])[0];
+        const prevCh = val[start - 1] || '';
+        const nextCh = val[end] || '';
+        const effLang = getEffectiveEditorLang();
+
+        if ((prevCh === '{' && nextCh === '}') || (prevCh === '[' && nextCh === ']')) {
+          const text = `\n${indent}    \n${indent}`;
+          replaceTextareaRange(ta, start, end, text, indent.length + 5);
+        } else if (effLang !== 'python' && /\{\s*$/.test(beforeOnLine)) {
+          replaceTextareaRange(ta, start, end, `\n${indent}    `, indent.length + 5);
+        } else if (effLang === 'python' && /:\s*$/.test(beforeOnLine)) {
+          replaceTextareaRange(ta, start, end, `\n${indent}    `, indent.length + 5);
+        } else if (effLang !== 'python' && /^\s*\/\*\*/.test(beforeOnLine) && !afterOnLine.includes('*/')) {
+          replaceTextareaRange(ta, start, end, `\n${indent} * \n${indent} */`, indent.length + 4);
+        } else if (effLang !== 'python' && /^\s*\*(?!\/)/.test(beforeOnLine)) {
+          replaceTextareaRange(ta, start, end, `\n${indent}* `, indent.length + 3);
+        } else {
+          replaceTextareaRange(ta, start, end, `\n${indent}`, indent.length + 1);
+        }
+        syncEditorOverlay();
+        armEnterBlock(ta);
+        return;
+      }
+
+      // Auto-closing pairs & wrap selection
+      const pairMap = { '(': ')', '{': '}', '[': ']', '"': '"', "'": "'" };
+      const closeChars = new Set([')', '}', ']', '"', "'"]);
+      if (!mod && !e.altKey && pairMap[e.key]) {
+        const close = pairMap[e.key];
+        const selected = val.slice(start, end);
+        // Overtype closing quote if already right ahead and no selection
+        if ((e.key === '"' || e.key === "'") && start === end && val[end] === e.key) {
+          e.preventDefault();
+          ta.setSelectionRange(start + 1, start + 1);
+          syncEditorOverlay();
+          return;
+        }
+        if (selected.length > 0) {
+          e.preventDefault();
+          replaceTextareaRange(ta, start, end, e.key + selected + close, null);
+          ta.setSelectionRange(start + 1, end + 1);
+          syncEditorOverlay();
+          return;
+        }
+        // Only auto-close quote when not immediately following an alphanumeric char
+        const prevCh = val[start - 1] || '';
+        const shouldQuoteClose = !(e.key === '"' || e.key === "'") || !/[A-Za-z0-9_]/.test(prevCh);
+        if (shouldQuoteClose) {
+          e.preventDefault();
+          replaceTextareaRange(ta, start, end, e.key + close, 1);
+          syncEditorOverlay();
+          return;
+        }
+      }
+
+      // Skip over closing delimiter
+      if (!mod && !e.altKey && closeChars.has(e.key) && start === end && val[end] === e.key) {
+        e.preventDefault();
+        ta.setSelectionRange(start + 1, start + 1);
+        syncEditorOverlay();
+        return;
+      }
+
+      // Paired smart Backspace for empty (), {}, [], "", ''
+      if (e.key === 'Backspace' && start === end && start > 0) {
+        const prev = val[start - 1];
+        const next = val[start];
+        if (pairMap[prev] && pairMap[prev] === next) {
+          e.preventDefault();
+          replaceTextareaRange(ta, start - 1, start + 1, '', 0);
+          syncEditorOverlay();
+        }
+      }
     }
 
     function getActiveModule() {
@@ -4520,7 +6375,7 @@ public class JavaApplication18 {
       dom.nextPartBtn.disabled = state.activeSubStepIdx >= steps.length - 1;
       const vars = mod.varsUsed || [];
       dom.moduleVarsSection.style.display = vars.length ? 'block' : 'none';
-      dom.moduleVarsList.innerHTML = vars.map(v => `<div class="word-chip"><code>${escapeHtml(v)}</code>${beg && VAR_HINTS[v] ? `<span>— ${VAR_HINTS[v]}</span>` : ''}</div>`).join('');
+      dom.moduleVarsList.innerHTML = vars.map(v => `<div class="word-chip"><code>${highlightLine(v, getEffectiveEditorLang())}</code>${beg && VAR_HINTS[v] ? `<span>— ${VAR_HINTS[v]}</span>` : ''}</div>`).join('');
     }
 
     function renderExplanationCard() {
@@ -4538,7 +6393,7 @@ public class JavaApplication18 {
       dom.explainLinePill.textContent = isInsp ? `Inspecting Line ${ln}` : `Line ${ln}`;
       dom.explainTopicBadge.textContent = info.topic;
       dom.explainStyleTag.textContent = state.explainMode === 'beginner' ? 'Simple words' : 'Technical';
-      dom.explainCodePreview.innerHTML = highlightLine(rawLine.trim() || '(blank line)', state.lang);
+      dom.explainCodePreview.innerHTML = highlightLine(rawLine.trim() || '(blank line)', getEffectiveEditorLang());
       dom.explainText.textContent = info.text;
 
       if (info.analogy && state.explainMode === 'beginner') {
@@ -4555,13 +6410,13 @@ public class JavaApplication18 {
         dom.jumpToStepBtn.style.display = matchIdx >= 0 ? 'inline-flex' : 'none';
         dom.jumpToStepBtn.dataset.stepIdx = matchIdx;
       } else {
-        dom.explainNow.innerHTML = `<strong>Current:</strong> ${escapeHtml(step.caption)}`;
+        dom.explainNow.innerHTML = `<strong>Current:</strong> ${highlightMixedSyntax(step.caption)}`;
         dom.inspectActions.style.display = 'none';
       }
 
       const words = state.explainMode === 'beginner' ? WORD_GLOSSARY.filter(w => w.test.test(rawLine)).slice(0, 6) : [];
       dom.explainWordsSection.style.display = words.length ? 'block' : 'none';
-      dom.explainWordsGrid.innerHTML = words.map(w => `<div class="word-chip"><code>${escapeHtml(w.token)}</code><span>${escapeHtml(w.desc)}</span></div>`).join('');
+      dom.explainWordsGrid.innerHTML = words.map(w => `<div class="word-chip"><code>${highlightLine(w.token, getEffectiveEditorLang())}</code><span>${escapeHtml(w.desc)}</span></div>`).join('');
     }
 
     function renderWatchlist(step) {
@@ -4573,10 +6428,11 @@ public class JavaApplication18 {
       dom.watchlistBar.innerHTML = `<span class="watchlist-label">Watchlist</span>` + pinned.map(k => {
         const d = (step.diffs || []).find(x => x.label === k);
         const safeK = escapeHtml(String(k));
+        const keyCls = /^[A-Z][A-Z0-9_]+$/.test(String(k)) ? 'watch-key tok-const' : 'watch-key';
         return `
           <div class="watch-tile ${step.changed.includes(k) ? 'flashed' : ''}">
-            <span class="watch-key">${safeK}</span>
-            ${d ? `<span class="diff-old">${escapeHtml(String(d.oldVal))}</span><span class="diff-arrow">→</span><span class="diff-new">${escapeHtml(String(d.newVal))}</span>` : `<span class="watch-val">${escapeHtml(String(step.vars[k]))}</span>`}
+            <span class="${keyCls}">${safeK}</span>
+            ${d ? `<span class="diff-old">${escapeHtml(String(d.oldVal))}</span><span class="diff-arrow">→</span><span class="diff-new">${formatSyntaxValueHtml(d.newVal)}</span>` : `<span class="watch-val">${formatSyntaxValueHtml(step.vars[k])}</span>`}
             <button type="button" class="watch-unpin" data-unpin="${safeK}" title="Unpin ${safeK}" aria-label="Unpin ${safeK}">${ICON_CLOSE}</button>
           </div>
         `;
@@ -4679,18 +6535,19 @@ public class JavaApplication18 {
           <span class="diff-pill-key">${escapeHtml(d.label)}:</span>
           <span class="diff-old">${escapeHtml(d.oldVal)}</span>
           <span class="diff-arrow">→</span>
-          <span class="diff-new">${escapeHtml(d.newVal)}</span>
+          <span class="diff-new">${formatSyntaxValueHtml(d.newVal)}</span>
         </span>
       `).join('') : '';
 
       // 5. Scope Header & Local Variables with Pin Button
-      dom.stepCaption.textContent = step.caption;
+      dom.stepCaption.innerHTML = highlightMixedSyntax(step.caption);
       dom.varsBar.innerHTML = Object.entries(step.vars).map(([k, v]) => {
         const isPinned = state.pinnedVars.has(k);
+        const varNameCls = /^[A-Z][A-Z0-9_]+$/.test(String(k)) ? 'var-name tok-const' : 'var-name';
         return `
           <div class="var-pill ${step.changed.includes(k) ? 'changed' : ''}">
             <div class="var-pill-top">
-              <span class="var-name">${escapeHtml(String(k))}</span><span class="var-eq">=</span><span class="var-val">${escapeHtml(String(v))}</span>
+              <span class="${varNameCls}">${escapeHtml(String(k))}</span><span class="var-eq">=</span><span class="var-val">${formatSyntaxValueHtml(v)}</span>
               <button type="button" class="pin-btn ${isPinned ? 'pinned' : ''}" data-pin="${escapeHtml(String(k))}" title="${isPinned ? 'Unpin' : 'Pin to Watchlist'}" aria-label="${isPinned ? 'Unpin' : 'Pin'} ${escapeHtml(String(k))}">${ICON_PIN}</button>
             </div>
             ${state.explainMode === 'beginner' && VAR_HINTS[k] ? `<span class="var-hint">${VAR_HINTS[k]}</span>` : ''}
@@ -4749,16 +6606,16 @@ public class JavaApplication18 {
       };
 
       let uHeaders = '<th>Array</th>';
-      for (let c = 0; c < uCols; c++) uHeaders += `<th>[${c}]${c === m.userCount ? ' (next)' : ''}</th>`;
+      for (let c = 0; c < uCols; c++) uHeaders += `<th>[<span class="tok-num">${c}</span>]${c === m.userCount ? ' (next)' : ''}</th>`;
       const buildRow = (label, arr, fmt, group) => {
-        let cells = `<td class="row-label">${label}</td>`;
+        let cells = `<td class="row-label">${formatArrayLabelHtml(label)}</td>`;
         for (let c = 0; c < uCols; c++) {
           const isNull = c === m.userCount;
           let cls = 'arr-cell';
           if (isNull) cls += ' null-slot';
           else if (c === step.activeUserCol) cls += ' active-col';
           else if (c === step.shiftFromCol) cls += ' shift-src';
-          cells += `<td class="${cls}" ${!isNull ? `data-link-group="${group}" data-link-idx="${c}"` : ''}>${isNull ? 'null' : fmt(arr[c])}</td>`;
+          cells += `<td class="${cls}" ${!isNull ? `data-link-group="${group}" data-link-idx="${c}"` : ''}>${isNull ? '<span class="tok-kw">null</span>' : fmt(arr[c])}</td>`;
         }
         return `<tr>${cells}</tr>`;
       };
@@ -4768,34 +6625,34 @@ public class JavaApplication18 {
 
       const tCols = m.tariffCount + 1;
       let tHeaders = '<th>Array</th>';
-      for (let c = 0; c < tCols; c++) tHeaders += `<th>[${c}]</th>`;
+      for (let c = 0; c < tCols; c++) tHeaders += `<th>[<span class="tok-num">${c}</span>]</th>`;
       const buildTRow = (label, arr, fmt) => {
-        let cells = `<td class="row-label">${label}</td>`;
+        let cells = `<td class="row-label">${formatArrayLabelHtml(label)}</td>`;
         for (let c = 0; c < tCols; c++) {
           const isNull = c === m.tariffCount;
-          cells += `<td class="arr-cell ${isNull ? 'null-slot' : ''}" ${!isNull ? `data-link-group="tariff" data-link-idx="${c}"` : ''}>${isNull ? 'null' : fmt(arr[c])}</td>`;
+          cells += `<td class="arr-cell ${isNull ? 'null-slot' : ''}" ${!isNull ? `data-link-group="tariff" data-link-idx="${c}"` : ''}>${isNull ? '<span class="tok-kw">null</span>' : fmt(arr[c])}</td>`;
         }
         return `<tr>${cells}</tr>`;
       };
 
       dom.stageBody.innerHTML = `
         <div class="linked-record-banner" id="linkedRecordBanner"></div>
-        ${step.shiftMsg ? `<div class="shift-banner">← ${escapeHtml(String(step.shiftMsg))}</div>` : ''}
+        ${step.shiftMsg ? `<div class="shift-banner"><span class="tok-op">←</span> ${highlightMixedSyntax(String(step.shiftMsg))}</div>` : ''}
 
         <div class="ds-section">
           <div class="ds-section-title">
             <span>Customer parallel arrays</span>
-            <span class="meta">userCount = ${m.userCount} / 50</span>
+            <span class="meta">${highlightMixedSyntax(`userCount = ${m.userCount} / 50`)}</span>
           </div>
           <div class="parallel-grid-wrap">
             <div class="parallel-fit-box">
               <table class="parallel-table">
                 <thead><tr>${uHeaders}</tr></thead>
                 <tbody>
-                  ${buildRow('usernames[]', m.usernames, v => `"${escapeHtml(String(v))}"`, 'user')}
-                  ${buildRow('passwords[]', m.passwords, v => `"${escapeHtml(String(v))}"`, 'user')}
-                  ${buildRow('credits[]', m.credits, v => `PHP ${Number(v).toFixed(1)}`, 'user')}
-                  ${buildRow('remainingMins[]', m.remainingMins, v => `${v}m`, 'user')}
+                  ${buildRow('usernames[]', m.usernames, v => `<span class="tok-str">"${escapeHtml(String(v))}"</span>`, 'user')}
+                  ${buildRow('passwords[]', m.passwords, v => `<span class="tok-str">"${escapeHtml(String(v))}"</span>`, 'user')}
+                  ${buildRow('credits[]', m.credits, v => `<span class="tok-type">PHP</span> <span class="tok-num">${Number(v).toFixed(1)}</span>`, 'user')}
+                  ${buildRow('remainingMins[]', m.remainingMins, v => `<span class="tok-num">${escapeHtml(String(v))}</span><span class="tok-const">m</span>`, 'user')}
                   ${buildRow('isPaused[]', m.isPaused, v => `<span class="status-chip ${v ? 'paused' : 'active'}">${v ? 'PAUSED' : 'ACTIVE'}</span>`, 'user')}
                   <tr class="col-pointers-row">${uPtrRow}</tr>
                 </tbody>
@@ -4807,16 +6664,16 @@ public class JavaApplication18 {
         <div class="ds-section">
           <div class="ds-section-title">
             <span>Tariff parallel arrays</span>
-            <span class="meta">tariffCount = ${m.tariffCount} / 50</span>
+            <span class="meta">${highlightMixedSyntax(`tariffCount = ${m.tariffCount} / 50`)}</span>
           </div>
           <div class="parallel-grid-wrap">
             <div class="parallel-fit-box">
               <table class="parallel-table">
                 <thead><tr>${tHeaders}</tr></thead>
                 <tbody>
-                  ${buildTRow('tariffNames[]', m.tariffNames, v => `"${escapeHtml(String(v))}"`)}
-                  ${buildTRow('tariffPrices[]', m.tariffPrices, v => `PHP ${Number(v).toFixed(1)}`)}
-                  ${buildTRow('tariffMinutes[]', m.tariffMinutes, v => `${v}m`)}
+                  ${buildTRow('tariffNames[]', m.tariffNames, v => `<span class="tok-str">"${escapeHtml(String(v))}"</span>`)}
+                  ${buildTRow('tariffPrices[]', m.tariffPrices, v => `<span class="tok-type">PHP</span> <span class="tok-num">${Number(v).toFixed(1)}</span>`)}
+                  ${buildTRow('tariffMinutes[]', m.tariffMinutes, v => `<span class="tok-num">${escapeHtml(String(v))}</span><span class="tok-const">m</span>`)}
                 </tbody>
               </table>
             </div>
@@ -4826,10 +6683,10 @@ public class JavaApplication18 {
         <div class="ds-section">
           <div class="ds-section-title">
             <span>Transactions</span>
-            <span class="meta">transCount = ${m.transCount} | totalRevenue = PHP ${m.totalRevenue.toFixed(1)}</span>
+            <span class="meta">${highlightMixedSyntax(`transCount = ${m.transCount} | totalRevenue = PHP ${m.totalRevenue.toFixed(1)}`)}</span>
           </div>
           <div class="tx-list">
-            ${m.transactions.length ? m.transactions.map((t, i) => `<div class="tx-item">[${i}] ${escapeHtml(t)}</div>`).join('') : `<div class="arr-cell null-slot">null (empty)</div>`}
+            ${m.transactions.length ? m.transactions.map((t, i) => `<div class="tx-item">[<span class="tok-num">${i}</span>] ${highlightMixedSyntax(t)}</div>`).join('') : `<div class="arr-cell null-slot"><span class="tok-kw">null</span> (empty)</div>`}
           </div>
         </div>
       `;
@@ -4843,9 +6700,9 @@ public class JavaApplication18 {
         dom.stageBody.querySelectorAll(`.arr-cell[data-link-group="${group}"][data-link-idx="${idx}"]`).forEach(c => c.classList.add('linked-hover'));
         banner.classList.add('visible');
         if (group === 'user') {
-          banner.innerHTML = `<span><strong>Linked Customer Row [${idx}]:</strong> "${escapeHtml(String(m.usernames[idx]))}" | pass: "${escapeHtml(String(m.passwords[idx]))}" | PHP ${Number(m.credits[idx]).toFixed(1)} | ${m.remainingMins[idx]} mins | ${m.isPaused[idx] ? 'PAUSED' : 'ACTIVE'}</span>`;
+          banner.innerHTML = `<span><strong>Linked Customer Row [<span class="tok-num">${idx}</span>]:</strong> ${formatSyntaxValueHtml(`"${String(m.usernames[idx])}"`)} <span class="tok-op">|</span> pass: ${formatSyntaxValueHtml(`"${String(m.passwords[idx])}"`)} <span class="tok-op">|</span> ${formatSyntaxValueHtml(`PHP ${Number(m.credits[idx]).toFixed(1)}`)} <span class="tok-op">|</span> ${formatSyntaxValueHtml(`${m.remainingMins[idx]}m`)} <span class="tok-op">|</span> <span class="status-chip ${m.isPaused[idx] ? 'paused' : 'active'}">${m.isPaused[idx] ? 'PAUSED' : 'ACTIVE'}</span></span>`;
         } else {
-          banner.innerHTML = `<span><strong>Linked Tariff Row [${idx}]:</strong> "${escapeHtml(String(m.tariffNames[idx]))}" | PHP ${Number(m.tariffPrices[idx]).toFixed(1)} | ${m.tariffMinutes[idx]} mins</span>`;
+          banner.innerHTML = `<span><strong>Linked Tariff Row [<span class="tok-num">${idx}</span>]:</strong> ${formatSyntaxValueHtml(`"${String(m.tariffNames[idx])}"`)} <span class="tok-op">|</span> ${formatSyntaxValueHtml(`PHP ${Number(m.tariffPrices[idx]).toFixed(1)}`)} <span class="tok-op">|</span> ${formatSyntaxValueHtml(`${m.tariffMinutes[idx]}m`)}</span>`;
         }
       };
       dom.stageBody.querySelectorAll('.arr-cell[data-link-group]').forEach(cell => {
@@ -4916,7 +6773,7 @@ public class JavaApplication18 {
         const [a, b] = step.swapPair, x1 = xFor(a) + 28, x2 = xFor(b) + 28;
         svg = `<path d="M ${x1} 38 Q ${(x1 + x2) / 2} 6 ${x2} 38" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
       }
-      let nodes = step.arr.map((v, i) => `<div class="ll-node ${step.active.includes(i) ? 'active' : i >= step.sortedFrom ? 'sorted' : ''}" style="left:${xFor(i)}px;"><span class="node-index-top">[${i}]</span>${v}</div>`).join('');
+      let nodes = step.arr.map((v, i) => `<div class="ll-node ${step.active.includes(i) ? 'active' : i >= step.sortedFrom ? 'sorted' : ''}" style="left:${xFor(i)}px;"><span class="node-index-top">[<span class="tok-num">${i}</span>]</span>${v}</div>`).join('');
       let ptrs = step.pointers.j !== undefined ? `<div class="ptr-badge" style="transform:translate3d(calc(${xFor(step.pointers.j) + 28}px - 50%), 104px, 0);"><div class="ptr-stem"></div><span class="ptr-pill">j</span></div><div class="ptr-badge secondary" style="transform:translate3d(calc(${xFor(step.pointers.j + 1) + 28}px - 50%), 104px, 0);"><div class="ptr-stem"></div><span class="ptr-pill secondary">j+1</span></div>` : '';
       dom.stageBody.innerHTML = `<div class="ll-stage"><div class="ll-fit-box"><div class="ll-canvas" data-natural-w="${totalW}" data-natural-h="175" style="width:${totalW}px;height:175px;"><svg class="ll-svg">${svg}</svg>${nodes}${ptrs}</div></div></div>`;
     }
@@ -4924,7 +6781,7 @@ public class JavaApplication18 {
     function renderBinarySearchStage(step) {
       const n = step.arr.length, gap = 80, leftPad = 32, xFor = (i) => leftPad + i * gap;
       const totalW = leftPad * 2 + (n - 1) * gap + 56;
-      let nodes = step.arr.map((v, i) => `<div class="ll-node ${step.active.includes(i) ? 'active' : ''} ${i < step.low || i > step.high ? 'dimmed' : ''}" style="left:${xFor(i)}px;"><span class="node-index-top">[${i}]</span>${v}</div>`).join('');
+      let nodes = step.arr.map((v, i) => `<div class="ll-node ${step.active.includes(i) ? 'active' : ''} ${i < step.low || i > step.high ? 'dimmed' : ''}" style="left:${xFor(i)}px;"><span class="node-index-top">[<span class="tok-num">${i}</span>]</span>${v}</div>`).join('');
       const buckets = {};
       [['low', step.low], ['mid', step.mid], ['high', step.high]].forEach(([name, idx]) => {
         if (idx !== null && idx !== undefined && idx >= 0 && idx < n) (buckets[idx] = buckets[idx] || []).push(name);
@@ -5034,9 +6891,20 @@ public class JavaApplication18 {
         cancelCodeWheelMotion();
         stopPlayback();
         dom.codeTextarea.value = state.code;
-        updateEditorGutter();
+        clearEnterBlock();
+        closeAutocomplete();
+        const activeStep = state.steps && state.steps[state.currentStep];
+        const targetLine = (state.currentStep > 0 && activeStep && activeStep.line) ? activeStep.line : 1;
+        const lines = state.code.split('\n');
+        let pos = 0;
+        for (let i = 0; i < targetLine - 1 && i < lines.length; i++) pos += lines[i].length + 1;
         dom.codeTextarea.focus();
+        dom.codeTextarea.setSelectionRange(pos, pos);
+        dom.codeTextarea.scrollTop = targetLine > 3 ? Math.max(0, (targetLine - 4) * EDITOR_LINE_H) : 0;
+        syncEditorOverlay();
       } else {
+        clearEnterBlock();
+        closeAutocomplete();
         syncCodeWheelPadding();
         syncPlayheadToActiveLine(true);
       }
@@ -5069,7 +6937,7 @@ public class JavaApplication18 {
       const preset = EXAMPLES[state.example][state.lang] || EXAMPLES[state.example].java;
       state.code = preset.code;
       dom.fileNameLabel.textContent = preset.filename;
-      dom.scopeTitle.textContent = preset.scope;
+      dom.scopeTitle.innerHTML = formatScopeTitleHtml(preset.scope);
       dom.codeTextarea.value = state.code;
       state.pinnedVars = state.example === 'cafe'
         ? new Set(['userCount', 'totalRevenue', 'transCount'])
@@ -5093,8 +6961,76 @@ public class JavaApplication18 {
     });
     dom.runBtn.addEventListener('click', runCurrentCode);
     dom.editToggleBtn.addEventListener('click', () => setEditMode(!state.isEditing));
-    dom.codeTextarea.addEventListener('input', updateEditorGutter);
-    dom.codeTextarea.addEventListener('scroll', () => { dom.editorGutter.scrollTop = dom.codeTextarea.scrollTop; });
+    dom.codeTextarea.addEventListener('keypress', e => {
+      if ((e.key === 'Enter' || e.code === 'NumpadEnter' || e.which === 13 || e.keyCode === 13)
+          && editorState.pendingBlockEnter && performance.now() < editorState.blockLineBreakUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    });
+    dom.codeTextarea.addEventListener('beforeinput', e => {
+      if (editorState.suppressInputAc) return;
+      const isNewlineInput = e.inputType === 'insertLineBreak'
+        || e.inputType === 'insertParagraph'
+        || (e.inputType === 'insertText' && (!e.data || e.data === '\n' || e.data === '\r'));
+      if (isNewlineInput && editorState.pendingBlockEnter && performance.now() < editorState.blockLineBreakUntil) {
+        e.preventDefault();
+      }
+    });
+    dom.codeTextarea.addEventListener('input', () => {
+      const snap = editorState.lastEnterSnap;
+      if (!editorState.suppressInputAc && snap) {
+        if (performance.now() <= snap.until) {
+          const ta = dom.codeTextarea;
+          const expectedWithStrayNl = snap.value.slice(0, snap.caret) + '\n' + snap.value.slice(snap.caret);
+          if (ta.value === expectedWithStrayNl) {
+            clearEnterBlock();
+            ta.value = snap.value;
+            ta.setSelectionRange(snap.caret, snap.caret);
+            syncEditorOverlay();
+            return;
+          }
+        }
+        clearEnterBlock();
+      }
+      syncEditorOverlay();
+      if (!editorState.suppressInputAc) refreshAutocomplete(false);
+    });
+    dom.codeTextarea.addEventListener('keydown', handleEditorKeydown);
+    dom.codeTextarea.addEventListener('scroll', () => {
+      syncEditorScroll();
+      if (editorState.acOpen) closeAutocomplete();
+    });
+    dom.codeTextarea.addEventListener('click', () => {
+      clearEnterBlock();
+      closeAutocomplete();
+      syncEditorOverlay();
+    });
+    dom.codeTextarea.addEventListener('keyup', e => {
+      if (['ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key)) {
+        closeAutocomplete();
+        syncEditorOverlay();
+      } else if (['ArrowUp', 'ArrowDown'].includes(e.key) && !editorState.acOpen) {
+        syncEditorOverlay();
+      }
+    });
+    dom.codeTextarea.addEventListener('blur', () => {
+      clearEnterBlock();
+      setTimeout(closeAutocomplete, 120);
+    });
+    if (dom.editorDiagSummary) {
+      dom.editorDiagSummary.addEventListener('click', () => {
+        if (!editorState.diagnostics.length) return;
+        const first = editorState.diagnostics[0];
+        const lines = dom.codeTextarea.value.split('\n');
+        let pos = 0;
+        for (let i = 0; i < first.line - 1 && i < lines.length; i++) pos += lines[i].length + 1;
+        dom.codeTextarea.focus();
+        dom.codeTextarea.setSelectionRange(pos, pos);
+        dom.codeTextarea.scrollTop = Math.max(0, (first.line - 4) * EDITOR_LINE_H);
+        syncEditorOverlay();
+      });
+    }
 
     // Left code panel damped manual wheel inertia + line-snap detent (Viewing mode only)
     dom.codeViewer.addEventListener('wheel', (e) => {
@@ -5422,6 +7358,7 @@ public class JavaApplication18 {
 
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
+        measureEditorCharWidth();
         scheduleAutoFit(true);
         syncPlayheadToActiveLine(false);
       });
